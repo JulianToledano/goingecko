@@ -44,3 +44,33 @@ func (o dictOption) IsPublicTreasuryCoinIdOption()     {}
 func (o dictOption) IsTickersOption()                  {}
 func (o dictOption) IsTopGainersLosersOption()         {}
 func (o dictOption) IsTransactionHistoryOption()       {}
+
+// Onchain DEX API options.
+
+func (o dictOption) IsOnchainHoldersChartOption()          {}
+func (o dictOption) IsOnchainLiquidityEventsOption()       {}
+func (o dictOption) IsOnchainMegafilterOption()            {}
+func (o dictOption) IsOnchainNetworksOption()              {}
+func (o dictOption) IsOnchainNewPoolsOption()              {}
+func (o dictOption) IsOnchainPoolInfoOption()              {}
+func (o dictOption) IsOnchainPoolOHLCVOption()             {}
+func (o dictOption) IsOnchainPoolOption()                  {}
+func (o dictOption) IsOnchainPoolTradesOption()            {}
+func (o dictOption) IsOnchainPoolTradesRangeOption()       {}
+func (o dictOption) IsOnchainPoolsListOption()             {}
+func (o dictOption) IsOnchainRecentlyUpdatedTokensOption() {}
+func (o dictOption) IsOnchainSearchPoolsOption()           {}
+func (o dictOption) IsOnchainTokenOHLCVOption()            {}
+func (o dictOption) IsOnchainTokenOption()                 {}
+func (o dictOption) IsOnchainTokenPoolsOption()            {}
+func (o dictOption) IsOnchainTokenPriceOption()            {}
+func (o dictOption) IsOnchainTokenTradesOption()           {}
+func (o dictOption) IsOnchainTokenTradesRangeOption()      {}
+func (o dictOption) IsOnchainTopHoldersOption()            {}
+func (o dictOption) IsOnchainTopTradersOption()            {}
+func (o dictOption) IsOnchainTrendingPoolsOption()         {}
+func (o dictOption) IsOnchainTrendingSearchPoolsOption()   {}
+func (o dictOption) IsOnchainWalletBalancesOption()        {}
+func (o dictOption) IsOnchainWalletPnlOption()             {}
+func (o dictOption) IsOnchainWalletTradesOption()          {}
+func (o dictOption) IsOnchainWalletTransfersOption()       {}

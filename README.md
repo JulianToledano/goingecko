@@ -97,6 +97,82 @@ Key features:
 | /public_treasury/{entity_id}/{coin_id}/holding_chart | ✓ | PublicTreasuryHoldingChart | 🦎 |
 | /public_treasury/{entity_id}/transaction_history | ✓ | PublicTreasuryTransactionHistory | 🦎 |
 
+### Onchain DEX Endpoints (GeckoTerminal)
+
+The onchain endpoints require an API key: 🦎 endpoints work with a free Demo key (`api.NewDemoApiClient`), the rest need a paid plan. Options live in the `api/onchain` package.
+
+#### Onchain Price
+| Endpoint                                                   |  Status | Function                  | Plan |
+|------------------------------------------------------------|--|---------------------------|------|
+| /onchain/simple/networks/{network}/token_price/{addresses} | ✓ | OnchainSimpleTokenPrice   | 🦎 |
+| /onchain/simple/token_price/multi                          | ✓ | OnchainSimpleTokenPriceAcrossNetworks | 👑 |
+
+#### Onchain Search & ID Map
+| Endpoint                                                   |  Status | Function                  | Plan |
+|------------------------------------------------------------|--|---------------------------|------|
+| /onchain/search/pools                                      | ✓ | OnchainSearchPools        | 🦎 |
+| /onchain/networks                                          | ✓ | OnchainNetworks           | 🦎 |
+| /onchain/networks/{network}/dexes                          | ✓ | OnchainNetworkDexes       | 🦎 |
+
+#### Onchain Pools
+| Endpoint                                                   |  Status | Function                  | Plan |
+|------------------------------------------------------------|--|---------------------------|------|
+| /onchain/networks/{network}/pools/{address}                | ✓ | OnchainPool               | 🦎 |
+| /onchain/networks/{network}/pools/multi/{addresses}        | ✓ | OnchainPoolsMulti         | 🦎 |
+| /onchain/networks/{network}/pools/{pool_address}/info      | ✓ | OnchainPoolInfo           | 🦎 |
+| /onchain/networks/{network}/pools                          | ✓ | OnchainNetworkPools       | 🦎 |
+| /onchain/networks/{network}/dexes/{dex}/pools              | ✓ | OnchainDexPools           | 🦎 |
+| /onchain/networks/{network}/tokens/{token_address}/pools   | ✓ | OnchainTokenPools         | 🦎 |
+| /onchain/pools/megafilter                                  | ✓ | OnchainPoolsMegafilter    | 💼 |
+
+#### Onchain New & Trending Pools
+| Endpoint                                                   |  Status | Function                  | Plan |
+|------------------------------------------------------------|--|---------------------------|------|
+| /onchain/networks/new_pools                                | ✓ | OnchainNewPools           | 🦎 |
+| /onchain/networks/{network}/new_pools                      | ✓ | OnchainNetworkNewPools    | 🦎 |
+| /onchain/networks/trending_pools                           | ✓ | OnchainTrendingPools      | 🦎 |
+| /onchain/networks/{network}/trending_pools                 | ✓ | OnchainNetworkTrendingPools | 🦎 |
+| /onchain/pools/trending_search                             | ✓ | OnchainTrendingSearchPools | 💼 |
+
+#### Onchain Tokens
+| Endpoint                                                   |  Status | Function                  | Plan |
+|------------------------------------------------------------|--|---------------------------|------|
+| /onchain/networks/{network}/tokens/{address}               | ✓ | OnchainToken              | 🦎 |
+| /onchain/networks/{network}/tokens/multi/{addresses}       | ✓ | OnchainTokensMulti        | 🦎 |
+| /onchain/tokens/multi                                      | ✓ | OnchainTokensAcrossNetworks | 👑 |
+| /onchain/networks/{network}/tokens/{address}/info          | ✓ | OnchainTokenInfo          | 🦎 |
+| /onchain/tokens/info_recently_updated                      | ✓ | OnchainTokensInfoRecentlyUpdated | 🦎 |
+
+#### Onchain Charts
+| Endpoint                                                   |  Status | Function                  | Plan |
+|------------------------------------------------------------|--|---------------------------|------|
+| /onchain/networks/{network}/pools/{pool_address}/ohlcv/{timeframe}   | ✓ | OnchainPoolOHLCV  | 🦎 |
+| /onchain/networks/{network}/tokens/{token_address}/ohlcv/{timeframe} | ✓ | OnchainTokenOHLCV | 💼 |
+
+#### Onchain Trades & Liquidity Events
+| Endpoint                                                   |  Status | Function                  | Plan |
+|------------------------------------------------------------|--|---------------------------|------|
+| /onchain/networks/{network}/pools/{pool_address}/trades    | ✓ | OnchainPoolTrades         | 🦎 |
+| /onchain/networks/{network}/pools/{pool_address}/trades/range | ✓ | OnchainPoolTradesRange | 💼 |
+| /onchain/networks/{network}/pools/{pool_address}/liquidity_events | ✓ | OnchainPoolLiquidityEvents | 💼 |
+| /onchain/networks/{network}/tokens/{token_address}/trades  | ✓ | OnchainTokenTrades        | 💼 |
+| /onchain/networks/{network}/tokens/{token_address}/trades/range | ✓ | OnchainTokenTradesRange | 💼 |
+| /onchain/networks/{network}/tokens/{token_address}/top_traders | ✓ | OnchainTokenTopTraders | 💼 |
+
+#### Onchain Wallets
+| Endpoint                                                   |  Status | Function                  | Plan |
+|------------------------------------------------------------|--|---------------------------|------|
+| /onchain/wallets/{address}/balances                        | ✓ | OnchainWalletBalances     | 💼 |
+| /onchain/networks/{network}/wallets/{address}/transfers    | ✓ | OnchainWalletTransfers    | 💼 |
+| /onchain/networks/{network}/wallets/{address}/trades       | ✓ | OnchainWalletTrades       | 💼 |
+| /onchain/wallets/{address}/pnl                             | ✓ | OnchainWalletPnl          | 💼 |
+
+#### Onchain Holders
+| Endpoint                                                   |  Status | Function                  | Plan |
+|------------------------------------------------------------|--|---------------------------|------|
+| /onchain/networks/{network}/tokens/{address}/top_holders   | ✓ | OnchainTokenTopHolders    | 💼 |
+| /onchain/networks/{network}/tokens/{token_address}/holders_chart | ✓ | OnchainTokenHoldersChart | 💼 |
+
 ### Other Endpoints
 | Endpoint                                |  Status | Function                 | Plan |
 |-----------------------------------------|--|--------------------------|----|
@@ -141,6 +217,39 @@ func main() {
 
 Check dir [examples](docs/examples) for more.
 
+### Onchain DEX API
+
+```golang
+package main
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+
+	"github.com/JulianToledano/goingecko/v3/api"
+	"github.com/JulianToledano/goingecko/v3/api/onchain"
+)
+
+func main() {
+	cgClient := api.NewDemoApiClient("YOUR_DEMO_API_KEY", http.DefaultClient)
+
+	pools, err := cgClient.OnchainNetworkTrendingPools(
+		context.Background(),
+		"eth",
+		onchain.WithDuration("1h"),
+		onchain.WithInclude("base_token", "quote_token"),
+	)
+	if err != nil {
+		panic(err)
+	}
+	for _, pool := range pools.Data {
+		fmt.Printf("%s: $%s\n", pool.Attributes.Name, pool.Attributes.BaseTokenPriceUsd)
+	}
+}
+```
+
+
 ### WebSocket
 
 ```golang
@@ -182,7 +291,3 @@ func main() {
 	}
 }
 ```
-
-## Todo
-
- - [ ] Implement On Chain Dex API
