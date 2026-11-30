@@ -57,6 +57,9 @@ type PoolAttributes struct {
 	NetBuyVolumeUsd *IntervalValues `json:"net_buy_volume_usd"`
 	BuyVolumeUsd    *IntervalValues `json:"buy_volume_usd"`
 	SellVolumeUsd   *IntervalValues `json:"sell_volume_usd"`
+	// H24VolumeUsd and H24TxCount are returned by the pools by category endpoint.
+	H24VolumeUsd string `json:"h24_volume_usd"`
+	H24TxCount   int64  `json:"h24_tx_count"`
 
 	// The community fields are returned when GeckoTerminal community data is requested.
 	SentimentVotePositivePercentage *float64 `json:"sentiment_vote_positive_percentage"`

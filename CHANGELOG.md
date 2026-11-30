@@ -33,7 +33,7 @@ Ref: https://keepachangelog.com/en/1.0.0/
 
 ### Features
 
-* Add the onchain DEX API (GeckoTerminal) endpoints: onchain prices, search and id map, pools, new and trending pools, tokens, OHLCV charts, trades and liquidity events, wallets and holders.
+* Add the onchain DEX API (GeckoTerminal) endpoints: onchain prices, search and id map, pools, new and trending pools, tokens, OHLCV charts, trades and liquidity events, wallets, holders and categories.
 
 ## [v3.2.0](https://github.com/JulianToledano/goingecko/releases/tag/v3.2.0) - 2026-07-04
 

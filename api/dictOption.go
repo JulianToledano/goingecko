@@ -47,6 +47,8 @@ func (o dictOption) IsTransactionHistoryOption()       {}
 
 // Onchain DEX API options.
 
+func (o dictOption) IsOnchainCategoriesOption()            {}
+func (o dictOption) IsOnchainCategoryPoolsOption()         {}
 func (o dictOption) IsOnchainHoldersChartOption()          {}
 func (o dictOption) IsOnchainLiquidityEventsOption()       {}
 func (o dictOption) IsOnchainMegafilterOption()            {}

@@ -590,6 +590,32 @@ func TestOnchainClient_Requests(t *testing.T) {
 			wantPath:  "/api/v3/onchain/networks/solana/tokens/tokenAddr/holders_chart",
 			wantQuery: url.Values{"days": {"30"}},
 		},
+		{
+			name: "OnchainCategories",
+			call: func(c *OnchainClient) error {
+				_, err := c.OnchainCategories(ctx, WithPage(2), WithSort("h24_volume_usd_desc"))
+				return err
+			},
+			wantPath:  "/api/v3/onchain/categories",
+			wantQuery: url.Values{"page": {"2"}, "sort": {"h24_volume_usd_desc"}},
+		},
+		{
+			name: "OnchainCategoryPools",
+			call: func(c *OnchainClient) error {
+				_, err := c.OnchainCategoryPools(ctx, "pump-fun",
+					WithInclude("base_token", "dex"),
+					WithPage(3),
+					WithSort("h1_trending"),
+				)
+				return err
+			},
+			wantPath: "/api/v3/onchain/categories/pump-fun/pools",
+			wantQuery: url.Values{
+				"include": {"base_token,dex"},
+				"page":    {"3"},
+				"sort":    {"h1_trending"},
+			},
+		},
 	}
 
 	for _, tt := range tests {
@@ -800,5 +826,63 @@ func TestOnchainClient_OnchainTokenHoldersChartDecodes(t *testing.T) {
 	}
 	if got.Meta.Token == nil || got.Meta.Token.Symbol != "pippin" {
 		t.Errorf("Meta.Token = %+v, want pippin", got.Meta.Token)
+	}
+}
+
+func TestOnchainClient_OnchainCategoriesDecodes(t *testing.T) {
+	httpClient := &testClient{
+		response: []byte(`{"data":[{"id":"ape","type":"category","attributes":{"name":"Ape","description":"Tokens related to the great apes ","volume_change_percentage":{"h1":"1527.94","h6":"9972.78","h12":"5575.81","h24":"3266.85"},"reserve_in_usd":"22471204.46","fdv_usd":"16309303406314.87","h24_volume_usd":"26749165.82","h24_tx_count":103967}}]}`),
+	}
+	c := NewClient(httpClient, testBaseURL)
+
+	got, err := c.OnchainCategories(context.Background())
+	if err != nil {
+		t.Fatalf("OnchainCategories() error = %v", err)
+	}
+	if len(got.Data) != 1 {
+		t.Fatalf("len(Data) = %d, want 1", len(got.Data))
+	}
+
+	category := got.Data[0]
+	if category.ID != "ape" || category.Attributes.Name != "Ape" {
+		t.Errorf("category = %+v, want ape", category)
+	}
+	if category.Attributes.VolumeChangePercentage.H12 != "5575.81" {
+		t.Errorf("VolumeChangePercentage.H12 = %q, want 5575.81", category.Attributes.VolumeChangePercentage.H12)
+	}
+	if category.Attributes.H24TxCount != 103967 {
+		t.Errorf("H24TxCount = %d, want 103967", category.Attributes.H24TxCount)
+	}
+}
+
+func TestOnchainClient_OnchainCategoryPoolsDecodes(t *testing.T) {
+	httpClient := &testClient{
+		response: []byte(`{"data":[{"id":"solana_pool","type":"pool","attributes":{"base_token_price_usd":"0.0000013","base_token_price_native_currency":"0.0000000176","quote_token_price_usd":"80.81","quote_token_price_native_currency":"1.0","base_token_price_quote_token":"0.0000000176","quote_token_price_base_token":"56787660.73","address":"pool","name":"69 / SOL","pool_created_at":"2026-05-28T04:58:01Z","fdv_usd":"5325.9944","market_cap_usd":null,"price_change_percentage":{"m5":"2.451","m15":"2.451","m30":"2.451","h1":"2.451","h6":"2.451","h24":"2.451"},"reserve_in_usd":"1123.21","h24_volume_usd":"4.1209741111","h24_tx_count":2},"relationships":{"base_token":{"data":{"id":"solana_base","type":"token"}},"dex":{"data":{"id":"pump-fun","type":"dex"}}}}],"included":[{"id":"solana","type":"network","attributes":{"name":"Solana","coingecko_asset_platform_id":"solana"}}]}`),
+	}
+	c := NewClient(httpClient, testBaseURL)
+
+	got, err := c.OnchainCategoryPools(context.Background(), "pump-fun")
+	if err != nil {
+		t.Fatalf("OnchainCategoryPools() error = %v", err)
+	}
+	if len(got.Data) != 1 {
+		t.Fatalf("len(Data) = %d, want 1", len(got.Data))
+	}
+
+	attrs := got.Data[0].Attributes
+	if attrs.H24VolumeUsd != "4.1209741111" || attrs.H24TxCount != 2 {
+		t.Errorf("H24VolumeUsd, H24TxCount = %q, %d, want 4.1209741111, 2", attrs.H24VolumeUsd, attrs.H24TxCount)
+	}
+	if attrs.PriceChangePercentage.M30 != "2.451" {
+		t.Errorf("PriceChangePercentage.M30 = %q, want 2.451", attrs.PriceChangePercentage.M30)
+	}
+	if attrs.MarketCapUsd != nil {
+		t.Errorf("MarketCapUsd = %v, want nil", *attrs.MarketCapUsd)
+	}
+	if got.Data[0].Relationships.Dex.Data == nil || got.Data[0].Relationships.Dex.Data.ID != "pump-fun" {
+		t.Errorf("Dex = %+v, want pump-fun", got.Data[0].Relationships.Dex.Data)
+	}
+	if len(got.Included) != 1 || got.Included[0].Attributes.CoingeckoAssetPlatformID != "solana" {
+		t.Errorf("Included = %+v, want the solana network", got.Included)
 	}
 }

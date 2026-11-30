@@ -173,6 +173,12 @@ The onchain endpoints require an API key: 🦎 endpoints work with a free Demo k
 | /onchain/networks/{network}/tokens/{address}/top_holders   | ✓ | OnchainTokenTopHolders    | 💼 |
 | /onchain/networks/{network}/tokens/{token_address}/holders_chart | ✓ | OnchainTokenHoldersChart | 💼 |
 
+#### Onchain Categories
+| Endpoint                                                   |  Status | Function                  | Plan |
+|------------------------------------------------------------|--|---------------------------|------|
+| /onchain/categories                                        | ✓ | OnchainCategories         | 💼 |
+| /onchain/categories/{category_id}/pools                    | ✓ | OnchainCategoryPools      | 💼 |
+
 ### Other Endpoints
 | Endpoint                                |  Status | Function                 | Plan |
 |-----------------------------------------|--|--------------------------|----|

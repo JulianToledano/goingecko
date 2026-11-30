@@ -64,6 +64,7 @@ func (includeOption) IsOnchainTrendingPoolsOption()         {}
 func (includeOption) IsOnchainTrendingSearchPoolsOption()   {}
 func (includeOption) IsOnchainTokenOption()                 {}
 func (includeOption) IsOnchainRecentlyUpdatedTokensOption() {}
+func (includeOption) IsOnchainCategoryPoolsOption()         {}
 
 // WithPage returns an option that selects the page of results to return. Default: 1.
 func WithPage(page int) pageOption {
@@ -81,6 +82,8 @@ func (pageOption) IsOnchainNewPoolsOption()       {}
 func (pageOption) IsOnchainTrendingPoolsOption()  {}
 func (pageOption) IsOnchainWalletBalancesOption() {}
 func (pageOption) IsOnchainWalletPnlOption()      {}
+func (pageOption) IsOnchainCategoriesOption()     {}
+func (pageOption) IsOnchainCategoryPoolsOption()  {}
 
 // WithPerPage returns an option that sets the number of results per page.
 func WithPerPage(perPage int) perPageOption {
@@ -129,6 +132,8 @@ func (sortOption) IsOnchainMegafilterOption()     {}
 func (sortOption) IsOnchainTopTradersOption()     {}
 func (sortOption) IsOnchainWalletBalancesOption() {}
 func (sortOption) IsOnchainWalletPnlOption()      {}
+func (sortOption) IsOnchainCategoriesOption()     {}
+func (sortOption) IsOnchainCategoryPoolsOption()  {}
 
 // WithNetwork returns an option that filters the results by network id.
 func WithNetwork(network string) networkOption {

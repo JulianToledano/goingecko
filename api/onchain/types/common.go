@@ -30,6 +30,7 @@ type IntervalValues struct {
 	M30 string `json:"m30"`
 	H1  string `json:"h1"`
 	H6  string `json:"h6"`
+	H12 string `json:"h12"`
 	H24 string `json:"h24"`
 }
 
