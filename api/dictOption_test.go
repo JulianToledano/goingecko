@@ -4,6 +4,8 @@ import (
 	"context"
 	"net/url"
 	"testing"
+
+	"github.com/JulianToledano/goingecko/v3/api/onchain"
 )
 
 type dictOptionTestClient struct {
@@ -75,5 +77,42 @@ func TestWithURLParamsAppliesToRealRequest(t *testing.T) {
 	}
 	if got := query.Get("order"); got != "market_cap_desc" {
 		t.Errorf("order = %q, want market_cap_desc", got)
+	}
+}
+
+func TestWithURLParamsAppliesToOnchainRequest(t *testing.T) {
+	httpClient := &dictOptionTestClient{
+		response: []byte(`{"data":[]}`),
+	}
+	c := NewClient(httpClient, "https://api.coingecko.com/api/v3")
+
+	_, err := c.OnchainNetworkPools(context.Background(), "eth",
+		onchain.WithSort("h24_volume_usd_desc"),
+		WithURLParams(map[string]any{
+			"page":                      3,
+			"include_gt_community_data": false,
+		}),
+	)
+	if err != nil {
+		t.Fatalf("OnchainNetworkPools() error = %v", err)
+	}
+
+	requestURL, err := url.Parse(httpClient.requestURL)
+	if err != nil {
+		t.Fatalf("url.Parse() error = %v", err)
+	}
+	if requestURL.Path != "/api/v3/onchain/networks/eth/pools" {
+		t.Fatalf("request path = %q, want /api/v3/onchain/networks/eth/pools", requestURL.Path)
+	}
+
+	query := requestURL.Query()
+	if got := query.Get("sort"); got != "h24_volume_usd_desc" {
+		t.Errorf("sort = %q, want h24_volume_usd_desc", got)
+	}
+	if got := query.Get("page"); got != "3" {
+		t.Errorf("page = %q, want 3", got)
+	}
+	if got := query.Get("include_gt_community_data"); got != "false" {
+		t.Errorf("include_gt_community_data = %q, want false", got)
 	}
 }

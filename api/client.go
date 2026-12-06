@@ -13,6 +13,7 @@ import (
 	"github.com/JulianToledano/goingecko/v3/api/exchanges"
 	"github.com/JulianToledano/goingecko/v3/api/global"
 	"github.com/JulianToledano/goingecko/v3/api/nfts"
+	"github.com/JulianToledano/goingecko/v3/api/onchain"
 	"github.com/JulianToledano/goingecko/v3/api/ping"
 	"github.com/JulianToledano/goingecko/v3/api/publicTreasury"
 	"github.com/JulianToledano/goingecko/v3/api/search"
@@ -58,6 +59,7 @@ type Client struct {
 	*trending.TrendingClient
 	*global.GlobalClient
 	*tokenLists.TokenListsClient
+	*onchain.OnchainClient
 }
 
 // NewClient creates a new Client with the given gecko HTTP client and base URL.
@@ -162,5 +164,6 @@ func newClient(c geckohttp.HttpClient, url string) *Client {
 		TrendingClient:       trending.NewClient(c, url),
 		GlobalClient:         global.NewClient(c, url),
 		TokenListsClient:     tokenLists.NewClient(c, url),
+		OnchainClient:        onchain.NewClient(c, url),
 	}
 }
