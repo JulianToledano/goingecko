@@ -116,7 +116,7 @@ type GtScoreDetails struct {
 	Holders     float64 `json:"holders"`
 }
 
-// TokenHolders summarises the holders of a token. DistributionPercentage is keyed by
+// TokenHolders summarizes the holders of a token. DistributionPercentage is keyed by
 // holder buckets such as `top_10` or `11_20`.
 type TokenHolders struct {
 	Count                  int64             `json:"count"`

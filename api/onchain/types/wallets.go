@@ -21,7 +21,7 @@ type WalletBalances struct {
 	Balances      []WalletTokenBalance   `json:"balances"`
 }
 
-// WalletNetworkBalance summarises the holdings of a wallet on a network.
+// WalletNetworkBalance summarizes the holdings of a wallet on a network.
 type WalletNetworkBalance struct {
 	Network       string `json:"network"`
 	ValueUsd      string `json:"value_usd"`
@@ -97,7 +97,7 @@ type WalletPnl struct {
 	TokenStats            []WalletTokenPnl   `json:"token_stats"`
 }
 
-// WalletNetworkPnl summarises the PnL of a wallet on a network.
+// WalletNetworkPnl summarizes the PnL of a wallet on a network.
 type WalletNetworkPnl struct {
 	Network          string `json:"network"`
 	RealizedPnlUsd   string `json:"realized_pnl_usd"`

@@ -90,7 +90,7 @@ func TestWithURLParamsAppliesToOnchainRequest(t *testing.T) {
 		onchain.WithSort("h24_volume_usd_desc"),
 		WithURLParams(map[string]any{
 			"page":                      3,
-			"include_gt_community_data": true,
+			"include_gt_community_data": false,
 		}),
 	)
 	if err != nil {
@@ -112,7 +112,7 @@ func TestWithURLParamsAppliesToOnchainRequest(t *testing.T) {
 	if got := query.Get("page"); got != "3" {
 		t.Errorf("page = %q, want 3", got)
 	}
-	if got := query.Get("include_gt_community_data"); got != "true" {
-		t.Errorf("include_gt_community_data = %q, want true", got)
+	if got := query.Get("include_gt_community_data"); got != "false" {
+		t.Errorf("include_gt_community_data = %q, want false", got)
 	}
 }
