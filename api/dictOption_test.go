@@ -5,6 +5,7 @@ import (
 	"net/url"
 	"testing"
 
+	"github.com/JulianToledano/goingecko/v3/api/coins"
 	"github.com/JulianToledano/goingecko/v3/api/onchain"
 )
 
@@ -114,5 +115,75 @@ func TestWithURLParamsAppliesToOnchainRequest(t *testing.T) {
 	}
 	if got := query.Get("include_gt_community_data"); got != "false" {
 		t.Errorf("include_gt_community_data = %q, want false", got)
+	}
+}
+
+func TestWithURLParamsJoinsListValues(t *testing.T) {
+	tests := []struct {
+		name  string
+		value any
+		want  string
+	}{
+		{name: "string slice", value: []string{"bitcoin", "ethereum"}, want: "bitcoin,ethereum"},
+		{name: "single element", value: []string{"bitcoin"}, want: "bitcoin"},
+		{name: "empty slice", value: []string{}, want: ""},
+		{name: "int slice", value: []int{1, 7, 30}, want: "1,7,30"},
+		{name: "any slice", value: []any{"1h", 24}, want: "1h,24"},
+		{name: "array", value: [2]string{"usd", "eur"}, want: "usd,eur"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			params := url.Values{}
+			WithURLParams(map[string]any{"ids": tt.value}).Apply(&params)
+
+			if got := params["ids"]; len(got) != 1 || got[0] != tt.want {
+				t.Fatalf("ids = %q, want [%q]", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestWithURLParamsListValuesMatchTypedOptions(t *testing.T) {
+	ids := []string{"bitcoin", "ethereum"}
+	intervals := []string{"1h", "24h", "7d"}
+
+	typedClient := &dictOptionTestClient{response: []byte(`[]`)}
+	_, err := NewClient(typedClient, "https://api.coingecko.com/api/v3").CoinsMarket(context.Background(), "usd",
+		coins.WithIDs(ids),
+		coins.WithPriceChangePercentage(intervals),
+	)
+	if err != nil {
+		t.Fatalf("CoinsMarket() with typed options error = %v", err)
+	}
+
+	dictClient := &dictOptionTestClient{response: []byte(`[]`)}
+	_, err = NewClient(dictClient, "https://api.coingecko.com/api/v3").CoinsMarket(context.Background(), "usd",
+		WithURLParams(map[string]any{
+			"ids":                     ids,
+			"price_change_percentage": intervals,
+		}),
+	)
+	if err != nil {
+		t.Fatalf("CoinsMarket() with WithURLParams error = %v", err)
+	}
+
+	typedURL, err := url.Parse(typedClient.requestURL)
+	if err != nil {
+		t.Fatalf("url.Parse() error = %v", err)
+	}
+	dictURL, err := url.Parse(dictClient.requestURL)
+	if err != nil {
+		t.Fatalf("url.Parse() error = %v", err)
+	}
+
+	typedQuery, dictQuery := typedURL.Query(), dictURL.Query()
+	if got := dictQuery.Get("ids"); got != "bitcoin,ethereum" {
+		t.Errorf("ids = %q, want bitcoin,ethereum", got)
+	}
+	for _, key := range []string{"ids", "price_change_percentage"} {
+		if got, want := dictQuery.Get(key), typedQuery.Get(key); got != want {
+			t.Errorf("%s = %q, want %q (as sent by the typed option)", key, got, want)
+		}
 	}
 }
