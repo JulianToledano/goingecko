@@ -35,6 +35,10 @@ Ref: https://keepachangelog.com/en/1.0.0/
 
 * [58](https://github.com/JulianToledano/goingecko/pull/58) Add the onchain DEX API (GeckoTerminal) endpoints: onchain prices, search and id map, pools, new and trending pools, tokens, OHLCV charts, trades and liquidity events, wallets, holders and categories.
 
+### Bug Fixes
+
+* [59](https://github.com/JulianToledano/goingecko/pull/59) Send slice values passed to `WithURLParams` (such as `ids`, `coin_ids` or `price_change_percentage`) as comma-separated lists instead of Go's `[a b]` format.
+
 ## [v3.2.0](https://github.com/JulianToledano/goingecko/releases/tag/v3.2.0) - 2026-07-04
 
 ### Features
