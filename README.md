@@ -223,6 +223,22 @@ func main() {
 
 Check dir [examples](docs/examples) for more.
 
+### Unknown values
+
+CoinGecko returns `null` for the values it does not know, such as the price change of a new coin. They are decoded as
+`0`, use `Has` with the JSON name of the field to tell them apart from an actual zero:
+
+```golang
+markets, err := cgClient.CoinsMarket(ctx, "usd")
+// ...
+if markets[0].Has("price_change_percentage_24h") {
+	fmt.Println(markets[0].PriceChangePercentageDay)
+}
+```
+
+`Market`, `MarketData` and `PriceRates` have this method. `SimplePrice` and `SimpleTokenPrice` leave unknown values out
+of their maps: `price, ok := prices["bitcoin"]["usd"]`.
+
 ### Onchain DEX API
 
 ```golang

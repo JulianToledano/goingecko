@@ -1,6 +1,10 @@
 package types
 
-import "encoding/json"
+import (
+	"encoding/json"
+
+	"github.com/JulianToledano/goingecko/v3/api/internal"
+)
 
 type Description struct {
 	En   string `json:"en"`
@@ -237,7 +241,30 @@ type MarketData struct {
 	MaxSupplyInfinite        bool              `json:"max_supply_infinite"`
 	OutstandingSupply        *float64          `json:"outstanding_supply"`
 	OutstandingTokenValueUsd *float64          `json:"outstanding_token_value_usd"`
+
+	// present has the fields returned by the API, see Has
+	present internal.Presence
 }
+
+// Has reports whether the API returned a value for a field, given its JSON name, such as
+// "max_supply". Fields that are null or missing in the response are decoded as zero, use Has to
+// tell them apart from an actual zero. It is always false if the value was not decoded from JSON.
+func (v MarketData) Has(field string) bool { return internal.Has[MarketData](v.present, field) }
+
+// UnmarshalJSON implements json.Unmarshaler.
+func (v *MarketData) UnmarshalJSON(data []byte) error {
+	type plain MarketData // without methods, to not call UnmarshalJSON again
+	if err := json.Unmarshal(data, (*plain)(v)); err != nil {
+		return err
+	}
+	present, err := internal.DecodePresence[MarketData](data)
+	if err != nil {
+		return err
+	}
+	v.present = present
+	return nil
+}
+
 type PriceRates struct {
 	Aed  float64 `json:"aed"`
 	Ars  float64 `json:"ars"`
@@ -302,6 +329,28 @@ type PriceRates struct {
 	Sats float64 `json:"sats"`
 	Gel  float64 `json:"gel"`
 	Sol  float64 `json:"sol"`
+
+	// present has the fields returned by the API, see Has
+	present internal.Presence
+}
+
+// Has reports whether the API returned a value for a field, given its JSON name, such as
+// "usd". Fields that are null or missing in the response are decoded as zero, use Has to
+// tell them apart from an actual zero. It is always false if the value was not decoded from JSON.
+func (v PriceRates) Has(field string) bool { return internal.Has[PriceRates](v.present, field) }
+
+// UnmarshalJSON implements json.Unmarshaler.
+func (v *PriceRates) UnmarshalJSON(data []byte) error {
+	type plain PriceRates // without methods, to not call UnmarshalJSON again
+	if err := json.Unmarshal(data, (*plain)(v)); err != nil {
+		return err
+	}
+	present, err := internal.DecodePresence[PriceRates](data)
+	if err != nil {
+		return err
+	}
+	v.present = present
+	return nil
 }
 
 type DateRates struct {
