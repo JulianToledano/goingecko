@@ -57,6 +57,7 @@ func TestRetriesTemporaryFailures(t *testing.T) {
 		"503":              {failingTransport{status: 503}, true},
 		"504":              {failingTransport{status: 504}, true},
 		"connection reset": {failingTransport{err: fmt.Errorf("read: %w", syscall.ECONNRESET)}, true},
+		"broken pipe":      {failingTransport{err: fmt.Errorf("write: %w", syscall.EPIPE)}, true},
 		"EOF":              {failingTransport{err: io.EOF}, true},
 		"404":              {failingTransport{status: 404}, false},
 		"500":              {failingTransport{status: 500}, false},
