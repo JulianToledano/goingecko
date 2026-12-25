@@ -339,6 +339,12 @@ func TestPublicTreasuryTransactionHistory(t *testing.T) {
 	check(t, rec, got, err, "public_treasury/strategy/transaction_history?per_page=50&page=1&order=date_desc&coin_ids=bitcoin")
 }
 
+func TestKey(t *testing.T) {
+	ctx, rec := record(t)
+	got, err := client.Key(ctx)
+	checkPaid(t, rec, got, err, "key")
+}
+
 func TestTokenListsAll(t *testing.T) {
 	ctx, rec := record(t)
 	got, err := client.TokenListsAll(ctx, "ethereum")

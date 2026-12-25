@@ -12,6 +12,7 @@ import (
 	"github.com/JulianToledano/goingecko/v3/api/exchangeRates"
 	"github.com/JulianToledano/goingecko/v3/api/exchanges"
 	"github.com/JulianToledano/goingecko/v3/api/global"
+	"github.com/JulianToledano/goingecko/v3/api/key"
 	"github.com/JulianToledano/goingecko/v3/api/nfts"
 	"github.com/JulianToledano/goingecko/v3/api/onchain"
 	"github.com/JulianToledano/goingecko/v3/api/ping"
@@ -45,6 +46,7 @@ func demoApiHeader(apiKey string) geckohttp.ApiHeaderFn {
 // Client wraps the CoinGecko API client functionality
 type Client struct {
 	*ping.PingClient
+	*key.KeyClient
 	*simple.SimpleClient
 	*coins.CoinsClient
 	*contract.ContractClient
@@ -156,6 +158,7 @@ func NewProApiRateLimitedClient(apiKey string, c *http.Client, reqPerMinute, max
 func newClient(c geckohttp.HttpClient, url string) *Client {
 	return &Client{
 		PingClient:           ping.NewClient(c, url),
+		KeyClient:            key.NewClient(c, url),
 		SimpleClient:         simple.NewClient(c, url),
 		CoinsClient:          coins.NewClient(c, url),
 		ContractClient:       contract.NewClient(c, url),

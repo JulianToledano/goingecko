@@ -30,8 +30,9 @@ type AuthMode string
 
 const (
 	// AuthModeQuery appends the Pro API key as the x_cg_pro_api_key query parameter.
+	// URLs are often logged by proxies, prefer AuthModeHeader when possible.
 	AuthModeQuery AuthMode = "query"
-	// AuthModeHeader sends the Pro API key in the x-cg-pro-api-key header.
+	// AuthModeHeader sends the Pro API key in the x-cg-pro-api-key header. This is the default.
 	AuthModeHeader AuthMode = "header"
 )
 
@@ -52,7 +53,7 @@ func NewClient(apiKey string, opts ...Option) *Client {
 	c := &Client{
 		apiKey:   strings.TrimSpace(apiKey),
 		url:      BaseURL,
-		authMode: AuthModeQuery,
+		authMode: AuthModeHeader,
 	}
 
 	for _, opt := range opts {
@@ -121,7 +122,7 @@ func (c *Client) Connect(ctx context.Context) (*Conn, error) {
 
 	conn, _, err := coderws.Dial(ctx, dialURL, opts)
 	if err != nil {
-		return nil, err
+		return nil, redactKey(err, c.apiKey)
 	}
 
 	return &Conn{conn: conn}, nil
@@ -146,6 +147,37 @@ func (c *Client) dialConfig() (string, http.Header, error) {
 	default:
 		return "", nil, ErrInvalidAuthMode
 	}
+}
+
+// redactedError is an error whose message had the API key removed.
+type redactedError struct {
+	msg string
+	err error
+}
+
+func (e *redactedError) Error() string { return e.msg }
+func (e *redactedError) Unwrap() error { return e.err }
+
+// redactKey removes the API key from a dial error, which includes the request URL. The cause can
+// still be inspected with errors.Is and errors.As, without exposing the key.
+func redactKey(err error, apiKey string) error {
+	redact := func(s string) string {
+		s = strings.ReplaceAll(s, url.QueryEscape(apiKey), "REDACTED")
+		return strings.ReplaceAll(s, apiKey, "REDACTED")
+	}
+
+	msg := redact(err.Error())
+	if msg == err.Error() {
+		return err
+	}
+
+	redacted := &redactedError{msg: msg}
+	var urlErr *url.Error
+	if errors.As(err, &urlErr) {
+		// The errors wrapping urlErr have the key in their message, so they are left out
+		redacted.err = &url.Error{Op: urlErr.Op, URL: redact(urlErr.URL), Err: urlErr.Err}
+	}
+	return redacted
 }
 
 func cloneHeader(header http.Header) http.Header {

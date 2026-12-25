@@ -1,16 +1,20 @@
 package websocket
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/url"
+	"strings"
+	"syscall"
 	"testing"
 )
 
-func TestDialConfigUsesQueryAuthByDefault(t *testing.T) {
+func TestDialConfigSupportsQueryAuth(t *testing.T) {
 	t.Parallel()
 
-	client := NewClient("secret", WithURL("wss://stream.coingecko.com/v1?foo=bar"))
+	client := NewClient("secret", WithURL("wss://stream.coingecko.com/v1?foo=bar"), WithAuthMode(AuthModeQuery))
 
 	dialURL, header, err := client.dialConfig()
 	if err != nil {
@@ -26,7 +30,7 @@ func TestDialConfigUsesQueryAuthByDefault(t *testing.T) {
 	}
 }
 
-func TestDialConfigSupportsHeaderAuth(t *testing.T) {
+func TestDialConfigUsesHeaderAuthByDefault(t *testing.T) {
 	t.Parallel()
 
 	header := make(http.Header)
@@ -34,7 +38,6 @@ func TestDialConfigSupportsHeaderAuth(t *testing.T) {
 
 	client := NewClient(
 		"secret",
-		WithAuthMode(AuthModeHeader),
 		WithHeader(header),
 	)
 
@@ -53,6 +56,30 @@ func TestDialConfigSupportsHeaderAuth(t *testing.T) {
 
 	if got := gotHeader.Get("X-Test"); got != "1" {
 		t.Fatalf("missing custom header: %q", got)
+	}
+}
+
+func TestConnectErrorsDoNotExposeTheKey(t *testing.T) {
+	t.Parallel()
+
+	// The key has characters that are escaped in the URL
+	const key = "se/cret+key"
+	for _, mode := range []AuthMode{AuthModeQuery, AuthModeHeader} {
+		// Nothing listens on port 1
+		client := NewClient(key, WithURL("ws://127.0.0.1:1/v1"), WithAuthMode(mode))
+		_, err := client.Connect(context.Background())
+		if !errors.Is(err, syscall.ECONNREFUSED) {
+			t.Fatalf("%s: error = %v, want connection refused", mode, err)
+		}
+		var urlErr *url.Error
+		if !errors.As(err, &urlErr) {
+			t.Fatalf("%s: error = %v, want a *url.Error", mode, err)
+		}
+		for cause := err; cause != nil; cause = errors.Unwrap(cause) {
+			if msg := cause.Error(); strings.Contains(msg, key) || strings.Contains(msg, url.QueryEscape(key)) {
+				t.Errorf("%s: error exposes the key: %s", mode, msg)
+			}
+		}
 	}
 }
 
