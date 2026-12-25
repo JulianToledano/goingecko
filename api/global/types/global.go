@@ -17,4 +17,12 @@ type data struct {
 	MarketCapPercentage             map[string]float64 `json:"market_cap_percentage"`
 	MarketCapChangePercentage24hUsd float64            `json:"market_cap_change_percentage_24h_usd"`
 	UpdatedAt                       float64            `json:"updated_at"`
+	VolumeChangePercentage24hUsd    float64            `json:"volume_change_percentage_24h_usd"`
+	FearAndGreedIndex               FearAndGreedIndex  `json:"fear_and_greed_index"`
+}
+
+// FearAndGreedIndex is the market sentiment, from 0 (extreme fear) to 100 (extreme greed).
+type FearAndGreedIndex struct {
+	Value     int64  `json:"value"`
+	Sentiment string `json:"sentiment"`
 }

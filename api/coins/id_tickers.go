@@ -37,8 +37,8 @@ func WithIdTickersPage(page int64) idTickersOption { return pageIdTickersOption{
 // Valid values: "trust_score_desc", "trust_score_asc", "volume_desc", "volume_asc
 func WithIdTickersOrder(order string) idTickersOption { return orderIdTickersOption{order} }
 
-// WithDepth includes 2% orderbook depth info if "cost_to_move_up_usd" or "cost_to_move_down_usd".
-// Valid values: "", "cost_to_move_up_usd", "cost_to_move_down_usd"
+// WithDepth includes the 2% orderbook depth (CostToMoveUpUsd and CostToMoveDownUsd) if "true".
+// Valid values: "true", "false". Default: "false"
 func WithDepth(depth string) idTickersOption { return depthOption{depth} }
 
 // CoinsIdTickers allows you to query the coin tickers on both centralized exchange (cex) and decentralized exchange

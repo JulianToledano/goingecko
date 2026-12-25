@@ -39,7 +39,7 @@ func (c *ExchangesClient) ExchangesList(ctx context.Context, options ...listOpti
 		opt.Apply(&params)
 	}
 
-	rUrl := fmt.Sprintf("%s/list", c.exchangesUrl())
+	rUrl := fmt.Sprintf("%s/list?%s", c.exchangesUrl(), params.Encode())
 	resp, err := c.MakeReq(ctx, rUrl)
 	if err != nil {
 		return nil, err

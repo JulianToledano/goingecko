@@ -1,0 +1,43 @@
+name: Integration Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Mondays at 06:17 UTC, to find API changes while the repository is quiet.
+    - cron: '17 6 * * 1'
+
+permissions:
+  contents: read
+
+# All the runs share the rate limit of one Demo API key.
+concurrency:
+  group: coingecko-demo-api-key
+  cancel-in-progress: false
+
+jobs:
+  integration:
+    # Pull requests from forks and Dependabot have no access to the secret.
+    if: >-
+      github.actor != 'dependabot[bot]' &&
+      (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version-file: go.mod
+        cache: true
+
+    - name: Run integration tests
+      env:
+        COINGECKO_DEMO_API_KEY: ${{ secrets.COINGECKO_DEMO_API_KEY }}
+        # Only the weekly run fails on new response fields, so that they do not block pull requests.
+        ARGS: ${{ github.event_name == 'schedule' && '-strict-fields' || '' }}
+      run: make test-integration

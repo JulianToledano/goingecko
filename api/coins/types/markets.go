@@ -36,4 +36,5 @@ type Market struct {
 	PriceChangePercentageDayInCurrency         float64         `json:"price_change_percentage_24h_in_currency"`
 	PriceChangePercentageMonthInCurrency       float64         `json:"price_change_percentage_30d_in_currency"`
 	PriceChangePercentageWeekInCurrency        float64         `json:"price_change_percentage_7d_in_currency"`
+	PriceChangePercentageYearInCurrency        float64         `json:"price_change_percentage_1y_in_currency"`
 }

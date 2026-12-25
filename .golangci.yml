@@ -2,6 +2,8 @@ run:
   tests: true
   timeout: 15m
   allow-parallel-runners: true
+  build-tags:
+    - integration
 
 linters:
   disable-all: true

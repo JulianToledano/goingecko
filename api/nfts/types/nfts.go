@@ -40,6 +40,13 @@ type NftId struct {
 	FloorPrice60DPercentageChange              Price       `json:"floor_price_60d_percentage_change"`
 	FloorPrice1YPercentageChange               Price       `json:"floor_price_1y_percentage_change"`
 	Explorers                                  []Explorers `json:"explorers"`
+	WebSlug                                    string      `json:"web_slug"`
+	BannerImage                                *string     `json:"banner_image"`
+	MarketCapRank                              *int64      `json:"market_cap_rank"`
+	UserFavoritesCount                         int64       `json:"user_favorites_count"`
+	Ath                                        Price       `json:"ath"`
+	AthChangePercentage                        Price       `json:"ath_change_percentage"`
+	AthDate                                    PriceDate   `json:"ath_date"`
 }
 
 type NftMarket struct {
@@ -113,4 +120,10 @@ type Links struct {
 type Explorers struct {
 	Name string `json:"name"`
 	Link string `json:"link"`
+}
+
+// PriceDate holds the date of a value in each currency.
+type PriceDate struct {
+	Usd            string `json:"usd"`
+	NativeCurrency string `json:"native_currency"`
 }
