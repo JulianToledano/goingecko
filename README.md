@@ -309,3 +309,4 @@ CoinGecko Demo API key, read from the `COINGECKO_DEMO_API_KEY` environment varia
 
 Endpoints and options that need a paid plan only have their request checked, and are reported as skipped.
 Response fields missing from our types are logged, `make test-integration ARGS=-strict-fields` fails on them.
+A weekly CI run does the same, to find changes in the API.

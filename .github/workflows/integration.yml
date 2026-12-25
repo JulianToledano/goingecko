@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   pull_request:
   workflow_dispatch:
+  schedule:
+    # Mondays at 06:17 UTC, to find API changes while the repository is quiet.
+    - cron: '17 6 * * 1'
 
 permissions:
   contents: read
@@ -35,4 +38,6 @@ jobs:
     - name: Run integration tests
       env:
         COINGECKO_DEMO_API_KEY: ${{ secrets.COINGECKO_DEMO_API_KEY }}
+        # Only the weekly run fails on new response fields, so that they do not block pull requests.
+        ARGS: ${{ github.event_name == 'schedule' && '-strict-fields' || '' }}
       run: make test-integration
