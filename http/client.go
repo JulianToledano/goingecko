@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"strconv"
 	"time"
+
+	"github.com/JulianToledano/goingecko/v3/internal/redirect"
 )
 
 // ApiHeaderFn is a function type that sets headers on HTTP requests
@@ -77,7 +79,13 @@ func (c *Client) MakeReq(ctx context.Context, url string) ([]byte, error) {
 
 // do executes an HTTP request and returns the status code, headers, response body and any error
 func (c *Client) do(req *http.Request) (int, http.Header, []byte, error) {
-	resp, err := c.httpClient.Do(req)
+	// The only headers of the request are those set by apiHeaderSetter, which have the API key
+	headers := make([]string, 0, len(req.Header))
+	for header := range req.Header {
+		headers = append(headers, header)
+	}
+
+	resp, err := redirect.Client(c.httpClient, headers...).Do(req)
 	if err != nil {
 		return -1, nil, nil, err
 	}

@@ -38,7 +38,8 @@ Ref: https://keepachangelog.com/en/1.0.0/
 
 ### Bug Fixes
 
-* [64](https://github.com/JulianToledano/goingecko/pull/64) The websocket client no longer includes the API key in the errors returned by `Connect`. It now sends the key in a header by default, use `websocket.WithAuthMode(websocket.AuthModeQuery)` to send it in the URL as before. The key is not sent to other hosts when the handshake is redirected.
+* [64](https://github.com/JulianToledano/goingecko/pull/64) The websocket client no longer includes the API key in the errors returned by `Connect`. It now sends the key in a header by default, use `websocket.WithAuthMode(websocket.AuthModeQuery)` to send it in the URL as before.
+* [64](https://github.com/JulianToledano/goingecko/pull/64) The API key is no longer sent to other hosts when a request or a websocket handshake is redirected.
 * [62](https://github.com/JulianToledano/goingecko/pull/62) `CoinsIdMarketChart` no longer sends `interval=daily` by default, so the API picks the granularity from `days`. Use `coins.WithIntervalIdMarketChart("daily")` to keep daily data.
 * [62](https://github.com/JulianToledano/goingecko/pull/62) Escape ids, addresses and other values used in request paths. Callers that already escape them must stop doing so. Empty values, `.` and `..` now return `api.ErrInvalidPathParam` without sending a request.
 * [62](https://github.com/JulianToledano/goingecko/pull/62) `GeckoApiVersion` returns the version of the latest release.
