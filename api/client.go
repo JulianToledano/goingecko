@@ -67,23 +67,23 @@ func NewClient(c geckohttp.HttpClient, url string) *Client {
 	return newClient(c, url)
 }
 
-// NewDefaultClient creates a new Client using the default HTTP client and base URL
+// NewDefaultClient creates a new Client using the default base URL and an HTTP client with a
+// 30 second timeout
 func NewDefaultClient() *Client {
 	return newClient(
-		geckohttp.NewClient(
-			geckohttp.WithHttpClient[*geckohttp.Client](http.DefaultClient),
-		),
+		geckohttp.NewClient(),
 		BaseURL,
 	)
 }
 
-// NewDefaultRateLimitedClient creates a new Client using the default HTTP client and base URL
+// NewDefaultRateLimitedClient creates a new Client using the default base URL and an HTTP client
+// with a 30 second timeout. It is limited to 15 requests per minute, with 5 retry attempts and a
+// base delay of 2 seconds between retries.
 func NewDefaultRateLimitedClient() *Client {
 	return newClient(
 		geckohttp.NewRateLimitedClient(
-			geckohttp.WithHttpClient[*geckohttp.RateLimitedClient](http.DefaultClient),
 			geckohttp.WithRateLimit[*geckohttp.RateLimitedClient](15),
-			geckohttp.WithRetryPolicy[*geckohttp.RateLimitedClient](5, 2),
+			geckohttp.WithRetryPolicy[*geckohttp.RateLimitedClient](5, 2*time.Second),
 		),
 		BaseURL,
 	)
@@ -113,7 +113,7 @@ func NewDemoApiRateLimitedClient(apiKey string, c *http.Client, reqPerMinute int
 			geckohttp.WithHttpClient[*geckohttp.RateLimitedClient](c),
 			geckohttp.WithApiHeaderFn[*geckohttp.RateLimitedClient](demoApiHeader(apiKey)),
 			geckohttp.WithRateLimit[*geckohttp.RateLimitedClient](reqPerMinute),
-			geckohttp.WithRetryPolicy[*geckohttp.RateLimitedClient](5, 2)),
+			geckohttp.WithRetryPolicy[*geckohttp.RateLimitedClient](5, 2*time.Second)),
 		BaseURL,
 	)
 }
