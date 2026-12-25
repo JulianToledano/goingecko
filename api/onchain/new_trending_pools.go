@@ -2,7 +2,6 @@ package onchain
 
 import (
 	"context"
-	"fmt"
 	"net/url"
 
 	"github.com/JulianToledano/goingecko/v3/api/internal"
@@ -58,7 +57,7 @@ func (c *OnchainClient) OnchainNewPools(ctx context.Context, options ...newPools
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.PoolsResponse](ctx, c, "/networks/new_pools", params)
+	return get[types.PoolsResponse](ctx, c, params, "/networks/new_pools")
 }
 
 // OnchainNetworkNewPools allows you to query the latest pools on a network.
@@ -66,7 +65,7 @@ func (c *OnchainClient) OnchainNetworkNewPools(ctx context.Context, network stri
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.PoolsResponse](ctx, c, fmt.Sprintf("/networks/%s/new_pools", network), params)
+	return get[types.PoolsResponse](ctx, c, params, "/networks/%s/new_pools", network)
 }
 
 // OnchainTrendingPools allows you to query the trending pools across all networks.
@@ -74,7 +73,7 @@ func (c *OnchainClient) OnchainTrendingPools(ctx context.Context, options ...tre
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.PoolsResponse](ctx, c, "/networks/trending_pools", params)
+	return get[types.PoolsResponse](ctx, c, params, "/networks/trending_pools")
 }
 
 // OnchainNetworkTrendingPools allows you to query the trending pools on a network.
@@ -82,7 +81,7 @@ func (c *OnchainClient) OnchainNetworkTrendingPools(ctx context.Context, network
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.PoolsResponse](ctx, c, fmt.Sprintf("/networks/%s/trending_pools", network), params)
+	return get[types.PoolsResponse](ctx, c, params, "/networks/%s/trending_pools", network)
 }
 
 // OnchainTrendingSearchPools allows you to query the trending search pools across all networks on
@@ -93,5 +92,5 @@ func (c *OnchainClient) OnchainTrendingSearchPools(ctx context.Context, options 
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.PoolsResponse](ctx, c, "/pools/trending_search", params)
+	return get[types.PoolsResponse](ctx, c, params, "/pools/trending_search")
 }

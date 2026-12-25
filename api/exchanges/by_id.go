@@ -3,9 +3,9 @@ package exchanges
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 
 	"github.com/JulianToledano/goingecko/v3/api/exchanges/types"
+	"github.com/JulianToledano/goingecko/v3/api/internal"
 )
 
 // ExchangesId endpoint allows you to query exchange’s data (name, year established, country, .... etc), exchange volume in BTC and top 100 tickers based on exchange’s id.
@@ -17,7 +17,12 @@ import (
 //	    Tickers are limited to 100 items, to get more tickers, please go to /exchanges/{id}/tickers endpoint
 //	    Cache / Update Frequency: every 60 seconds for all the API plans
 func (c *ExchangesClient) ExchangesId(ctx context.Context, id string) (*types.ExchangeWithTicker, error) {
-	rUrl := fmt.Sprintf("%s/%s", c.exchangesUrl(), id)
+	path, err := internal.Path("/%s", id)
+	if err != nil {
+		return nil, err
+	}
+
+	rUrl := c.exchangesUrl() + path
 	resp, err := c.MakeReq(ctx, rUrl)
 	if err != nil {
 		return nil, err

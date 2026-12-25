@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/url"
 
+	"github.com/JulianToledano/goingecko/v3/api/internal"
 	"github.com/JulianToledano/goingecko/v3/api/nfts/types"
 )
 
@@ -16,7 +17,12 @@ func (c *NftsClient) NftsContractMarketChart(ctx context.Context, assetPlatform,
 	params := url.Values{}
 	params.Add("days", days)
 
-	rUrl := fmt.Sprintf("%s/%s/contract/%s/%s?%s", c.nftsUrl(), assetPlatform, contract, "market_chart", params.Encode())
+	path, err := internal.Path("/%s/contract/%s/market_chart", assetPlatform, contract)
+	if err != nil {
+		return nil, err
+	}
+
+	rUrl := fmt.Sprintf("%s%s?%s", c.nftsUrl(), path, params.Encode())
 	resp, err := c.MakeReq(ctx, rUrl)
 	if err != nil {
 		return nil, err

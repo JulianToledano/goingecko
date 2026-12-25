@@ -18,7 +18,8 @@ func main() {
 	for _, coin := range treding.Coins {
 		coinData, err := cgClient.CoinsId(context.Background(), coin.Item.ID)
 		if err != nil {
-			fmt.Printf("Error: %v", err)
+			fmt.Printf("Error: %v\n", err)
+			continue
 		}
 		fmt.Printf("Name: %s | Symbol: %s | Price: %f\n", coin.Item.Name, coin.Item.Symbol, coinData.MarketData.CurrentPrice.Usd)
 	}

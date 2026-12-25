@@ -13,6 +13,10 @@ var (
 	ProBaseURL = internal.ProBaseURL
 )
 
+// ErrInvalidPathParam is returned when an id, address or other value that is part
+// of the request path is empty, "." or "..".
+var ErrInvalidPathParam = internal.ErrInvalidPathParam
+
 // GeckoApiVersion returns the version of the CoinGecko API client library
 func GeckoApiVersion() string {
 	return internal.CoinGeckoAPIVersion

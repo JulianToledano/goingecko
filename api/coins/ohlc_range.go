@@ -7,6 +7,7 @@ import (
 	"net/url"
 
 	"github.com/JulianToledano/goingecko/v3/api/coins/types"
+	"github.com/JulianToledano/goingecko/v3/api/internal"
 )
 
 // CoinsOhlcRange allows you to get the OHLC chart (Open, High, Low, Close) of a coin within a range of timestamps.
@@ -19,7 +20,12 @@ func (c *CoinsClient) CoinsOhlcRange(ctx context.Context, id, vsCurrency, from, 
 	params.Add("to", to)
 	params.Add("interval", interval)
 
-	rUrl := fmt.Sprintf("%s/%s/%s?%s", c.coinsUrl(), id, "ohlc/range", params.Encode())
+	path, err := internal.Path("/%s/ohlc/range", id)
+	if err != nil {
+		return nil, err
+	}
+
+	rUrl := fmt.Sprintf("%s%s?%s", c.coinsUrl(), path, params.Encode())
 	resp, err := c.MakeReq(ctx, rUrl)
 	if err != nil {
 		return nil, err

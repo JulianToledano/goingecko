@@ -2,7 +2,6 @@ package onchain
 
 import (
 	"context"
-	"fmt"
 	"net/url"
 
 	"github.com/JulianToledano/goingecko/v3/api/internal"
@@ -79,7 +78,7 @@ func (c *OnchainClient) OnchainWalletBalances(ctx context.Context, address strin
 	params.Set("networks", joinList(networks))
 	applyOptions(params, options)
 
-	return get[types.WalletBalancesResponse](ctx, c, fmt.Sprintf("/wallets/%s/balances", address), params)
+	return get[types.WalletBalancesResponse](ctx, c, params, "/wallets/%s/balances", address)
 }
 
 // OnchainWalletTransfers allows you to query the token transfers of a wallet on a network.
@@ -95,7 +94,7 @@ func (c *OnchainClient) OnchainWalletTransfers(ctx context.Context, network, add
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.WalletTransfersResponse](ctx, c, fmt.Sprintf("/networks/%s/wallets/%s/transfers", network, address), params)
+	return get[types.WalletTransfersResponse](ctx, c, params, "/networks/%s/wallets/%s/transfers", network, address)
 }
 
 // OnchainWalletTrades allows you to query the DEX trades of a wallet on a network.
@@ -110,7 +109,7 @@ func (c *OnchainClient) OnchainWalletTrades(ctx context.Context, network, addres
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.TradesResponse](ctx, c, fmt.Sprintf("/networks/%s/wallets/%s/trades", network, address), params)
+	return get[types.TradesResponse](ctx, c, params, "/networks/%s/wallets/%s/trades", network, address)
 }
 
 // OnchainWalletPnl allows you to query the PnL of a wallet across networks.
@@ -126,5 +125,5 @@ func (c *OnchainClient) OnchainWalletPnl(ctx context.Context, address string, ne
 	params.Set("networks", joinList(networks))
 	applyOptions(params, options)
 
-	return get[types.WalletPnlResponse](ctx, c, fmt.Sprintf("/wallets/%s/pnl", address), params)
+	return get[types.WalletPnlResponse](ctx, c, params, "/wallets/%s/pnl", address)
 }

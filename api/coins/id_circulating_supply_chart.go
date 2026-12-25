@@ -34,7 +34,12 @@ func (c *CoinsClient) CoinsIdCirculatingSupplyChart(ctx context.Context, id, day
 		opt.Apply(&params)
 	}
 
-	rUrl := fmt.Sprintf("%s/%s/%s?%s", c.coinsUrl(), id, "circulating_supply_chart", params.Encode())
+	path, err := internal.Path("/%s/circulating_supply_chart", id)
+	if err != nil {
+		return nil, err
+	}
+
+	rUrl := fmt.Sprintf("%s%s?%s", c.coinsUrl(), path, params.Encode())
 	resp, err := c.MakeReq(ctx, rUrl)
 	if err != nil {
 		return nil, err

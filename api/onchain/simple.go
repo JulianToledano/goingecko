@@ -2,7 +2,6 @@ package onchain
 
 import (
 	"context"
-	"fmt"
 	"net/url"
 
 	"github.com/JulianToledano/goingecko/v3/api/internal"
@@ -58,7 +57,7 @@ func (c *OnchainClient) OnchainSimpleTokenPrice(ctx context.Context, network str
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.TokenPriceResponse](ctx, c, fmt.Sprintf("/simple/networks/%s/token_price/%s", network, joinList(addresses)), params)
+	return get[types.TokenPriceResponse](ctx, c, params, "/simple/networks/%s/token_price/%s", network, joinList(addresses))
 }
 
 // OnchainSimpleTokenPriceAcrossNetworks allows you to query token prices across networks in a single request.
@@ -74,5 +73,5 @@ func (c *OnchainClient) OnchainSimpleTokenPriceAcrossNetworks(ctx context.Contex
 	params.Set("tokens", joinList(tokens))
 	applyOptions(params, options)
 
-	return get[types.TokenPriceResponse](ctx, c, "/simple/token_price/multi", params)
+	return get[types.TokenPriceResponse](ctx, c, params, "/simple/token_price/multi")
 }

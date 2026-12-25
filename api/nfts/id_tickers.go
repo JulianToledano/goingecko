@@ -3,8 +3,8 @@ package nfts
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 
+	"github.com/JulianToledano/goingecko/v3/api/internal"
 	"github.com/JulianToledano/goingecko/v3/api/nfts/types"
 )
 
@@ -12,7 +12,12 @@ import (
 //
 // This is a Pro API endpoint.
 func (c *NftsClient) NftsIdTickers(ctx context.Context, id string) (*types.NftTickers, error) {
-	rUrl := fmt.Sprintf("%s/%s/%s", c.nftsUrl(), id, "tickers")
+	path, err := internal.Path("/%s/tickers", id)
+	if err != nil {
+		return nil, err
+	}
+
+	rUrl := c.nftsUrl() + path
 	resp, err := c.MakeReq(ctx, rUrl)
 	if err != nil {
 		return nil, err

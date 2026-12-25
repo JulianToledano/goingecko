@@ -37,6 +37,9 @@ Ref: https://keepachangelog.com/en/1.0.0/
 
 ### Bug Fixes
 
+* [62](https://github.com/JulianToledano/goingecko/pull/62) `CoinsIdMarketChart` no longer sends `interval=daily` by default, so the API picks the granularity from `days`. Use `coins.WithIntervalIdMarketChart("daily")` to keep daily data.
+* [62](https://github.com/JulianToledano/goingecko/pull/62) Escape ids, addresses and other values used in request paths. Callers that already escape them must stop doing so. Empty values, `.` and `..` now return `api.ErrInvalidPathParam` without sending a request.
+* [62](https://github.com/JulianToledano/goingecko/pull/62) `GeckoApiVersion` returns the version of the latest release.
 * [61](https://github.com/JulianToledano/goingecko/pull/61) Add the response fields missing from our types, among them coin `platforms`, `ico_data` and `status_updates`, the 1 year price change of markets, the depth of tickers, and the categories, NFTs and RWAs of search and trending.
 * [61](https://github.com/JulianToledano/goingecko/pull/61) Fix `ContractInfo` failing for coins with status updates. `ContractAddressInfo.StatusUpdates` is now a `[]types.StatusUpdate` instead of a `[]string`.
 * [61](https://github.com/JulianToledano/goingecko/pull/61) Fix fields that were always empty because of a wrong name: use `IndexBasisPercentage` and `LastTraded` in derivatives tickers, and `Zhtw` in `Localization`. `IndexBasicPercentage`, `LastTradedAt` and `Zhw` are deprecated. `IcoData.Links` is now decoded.

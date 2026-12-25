@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/url"
 
+	"github.com/JulianToledano/goingecko/v3/api/internal"
 	"github.com/JulianToledano/goingecko/v3/api/simple/types"
 )
 
@@ -33,7 +34,12 @@ func (c *SimpleClient) SimpleTokenPrice(ctx context.Context, id, contractAddress
 		opt.Apply(&params)
 	}
 
-	rUrl := fmt.Sprintf("%s/%s/%s?%s", c.simpleUrl(), "token_price", id, params.Encode())
+	path, err := internal.Path("/token_price/%s", id)
+	if err != nil {
+		return nil, err
+	}
+
+	rUrl := fmt.Sprintf("%s%s?%s", c.simpleUrl(), path, params.Encode())
 	resp, err := c.MakeReq(ctx, rUrl)
 	if err != nil {
 		return nil, err

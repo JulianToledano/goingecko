@@ -57,13 +57,17 @@ func (c *CoinsClient) CoinsIdMarketChart(ctx context.Context, id, vsCurrency, da
 	params := url.Values{}
 	params.Add("vs_currency", vsCurrency)
 	params.Add("days", days)
-	params.Add("interval", "daily")
 
 	for _, opt := range options {
 		opt.Apply(&params)
 	}
 
-	rUrl := fmt.Sprintf("%s/%s/%s?%s", c.coinsUrl(), id, "market_chart", params.Encode())
+	path, err := internal.Path("/%s/market_chart", id)
+	if err != nil {
+		return nil, err
+	}
+
+	rUrl := fmt.Sprintf("%s%s?%s", c.coinsUrl(), path, params.Encode())
 	resp, err := c.MakeReq(ctx, rUrl)
 	if err != nil {
 		return nil, err

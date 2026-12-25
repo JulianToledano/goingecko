@@ -30,8 +30,14 @@ func (c *OnchainClient) onchainUrl(path string, params url.Values) string {
 	return rUrl
 }
 
-// get requests the onchain endpoint at path and decodes its JSON response into T.
-func get[T any](ctx context.Context, c *OnchainClient, path string, params url.Values) (*T, error) {
+// get requests an onchain endpoint and decodes its JSON response into T.
+// The path is built with internal.Path from pathFormat and segments.
+func get[T any](ctx context.Context, c *OnchainClient, params url.Values, pathFormat string, segments ...string) (*T, error) {
+	path, err := internal.Path(pathFormat, segments...)
+	if err != nil {
+		return nil, err
+	}
+
 	resp, err := c.MakeReq(ctx, c.onchainUrl(path, params))
 	if err != nil {
 		return nil, err

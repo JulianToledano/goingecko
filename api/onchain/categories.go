@@ -2,7 +2,6 @@ package onchain
 
 import (
 	"context"
-	"fmt"
 	"net/url"
 
 	"github.com/JulianToledano/goingecko/v3/api/internal"
@@ -33,7 +32,7 @@ func (c *OnchainClient) OnchainCategories(ctx context.Context, options ...catego
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.CategoriesResponse](ctx, c, "/categories", params)
+	return get[types.CategoriesResponse](ctx, c, params, "/categories")
 }
 
 // OnchainCategoryPools allows you to query the pools of a GeckoTerminal category. It returns up to 20
@@ -44,5 +43,5 @@ func (c *OnchainClient) OnchainCategoryPools(ctx context.Context, categoryID str
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.PoolsResponse](ctx, c, fmt.Sprintf("/categories/%s/pools", categoryID), params)
+	return get[types.PoolsResponse](ctx, c, params, "/categories/%s/pools", categoryID)
 }

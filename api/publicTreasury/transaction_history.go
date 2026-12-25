@@ -45,7 +45,12 @@ func (c *PublicTreasuryClient) PublicTreasuryTransactionHistory(ctx context.Cont
 		opt.Apply(&params)
 	}
 
-	rUrl := fmt.Sprintf("%s/public_treasury/%s/transaction_history?%s", c.URL, entityID, params.Encode())
+	path, err := internal.Path("/public_treasury/%s/transaction_history", entityID)
+	if err != nil {
+		return nil, err
+	}
+
+	rUrl := fmt.Sprintf("%s%s?%s", c.URL, path, params.Encode())
 	resp, err := c.MakeReq(ctx, rUrl)
 	if err != nil {
 		return nil, err

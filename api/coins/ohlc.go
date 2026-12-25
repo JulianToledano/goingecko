@@ -62,7 +62,12 @@ func (c *CoinsClient) CoinsOhlc(ctx context.Context, id, vsCurrency, days string
 		opt.Apply(&params)
 	}
 
-	rUrl := fmt.Sprintf("%s/%s/%s?%s", c.coinsUrl(), id, "ohlc", params.Encode())
+	path, err := internal.Path("/%s/ohlc", id)
+	if err != nil {
+		return nil, err
+	}
+
+	rUrl := fmt.Sprintf("%s%s?%s", c.coinsUrl(), path, params.Encode())
 	resp, err := c.MakeReq(ctx, rUrl)
 	if err != nil {
 		return nil, err
