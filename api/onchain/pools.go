@@ -2,7 +2,6 @@ package onchain
 
 import (
 	"context"
-	"fmt"
 	"net/url"
 
 	"github.com/JulianToledano/goingecko/v3/api/internal"
@@ -62,7 +61,7 @@ func (c *OnchainClient) OnchainPool(ctx context.Context, network, address string
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.PoolResponse](ctx, c, fmt.Sprintf("/networks/%s/pools/%s", network, address), params)
+	return get[types.PoolResponse](ctx, c, params, "/networks/%s/pools/%s", network, address)
 }
 
 // OnchainPoolsMulti allows you to query multiple pools by network and pool addresses.
@@ -74,7 +73,7 @@ func (c *OnchainClient) OnchainPoolsMulti(ctx context.Context, network string, a
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.PoolsResponse](ctx, c, fmt.Sprintf("/networks/%s/pools/multi/%s", network, joinList(addresses)), params)
+	return get[types.PoolsResponse](ctx, c, params, "/networks/%s/pools/multi/%s", network, joinList(addresses))
 }
 
 // OnchainPoolInfo allows you to query the metadata (token details, socials, scores, etc.) of the tokens
@@ -83,7 +82,7 @@ func (c *OnchainClient) OnchainPoolInfo(ctx context.Context, network, poolAddres
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.PoolInfoResponse](ctx, c, fmt.Sprintf("/networks/%s/pools/%s/info", network, poolAddress), params)
+	return get[types.PoolInfoResponse](ctx, c, params, "/networks/%s/pools/%s/info", network, poolAddress)
 }
 
 // OnchainNetworkPools allows you to query the top pools on a network.
@@ -95,7 +94,7 @@ func (c *OnchainClient) OnchainNetworkPools(ctx context.Context, network string,
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.PoolsResponse](ctx, c, fmt.Sprintf("/networks/%s/pools", network), params)
+	return get[types.PoolsResponse](ctx, c, params, "/networks/%s/pools", network)
 }
 
 // OnchainDexPools allows you to query the top pools of a DEX on a network.
@@ -107,7 +106,7 @@ func (c *OnchainClient) OnchainDexPools(ctx context.Context, network, dex string
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.PoolsResponse](ctx, c, fmt.Sprintf("/networks/%s/dexes/%s/pools", network, dex), params)
+	return get[types.PoolsResponse](ctx, c, params, "/networks/%s/dexes/%s/pools", network, dex)
 }
 
 // OnchainTokenPools allows you to query the top pools of a token by network and token contract address.
@@ -120,5 +119,5 @@ func (c *OnchainClient) OnchainTokenPools(ctx context.Context, network, tokenAdd
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.PoolsResponse](ctx, c, fmt.Sprintf("/networks/%s/tokens/%s/pools", network, tokenAddress), params)
+	return get[types.PoolsResponse](ctx, c, params, "/networks/%s/tokens/%s/pools", network, tokenAddress)
 }

@@ -3,13 +3,18 @@ package contract
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 
 	"github.com/JulianToledano/goingecko/v3/api/contract/types"
+	"github.com/JulianToledano/goingecko/v3/api/internal"
 )
 
 func (c *ContractClient) ContractInfo(ctx context.Context, id, contractAddress string) (*types.ContractAddressInfo, error) {
-	rUrl := fmt.Sprintf("%s/%s/%s/%s", c.contractUrl(), id, "contract", contractAddress)
+	path, err := internal.Path("/%s/contract/%s", id, contractAddress)
+	if err != nil {
+		return nil, err
+	}
+
+	rUrl := c.contractUrl() + path
 	resp, err := c.MakeReq(ctx, rUrl)
 	if err != nil {
 		return nil, err

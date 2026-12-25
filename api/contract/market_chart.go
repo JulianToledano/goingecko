@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/url"
 
+	"github.com/JulianToledano/goingecko/v3/api/internal"
 	"github.com/JulianToledano/goingecko/v3/api/types"
 )
 
@@ -39,7 +40,12 @@ func (c *ContractClient) ContractMarketChart(ctx context.Context, id, contractAd
 		opt.Apply(&params)
 	}
 
-	rUrl := fmt.Sprintf("%s/%s/%s/%s/%s?%s", c.contractUrl(), id, "contract", contractAddress, "market_chart", params.Encode())
+	path, err := internal.Path("/%s/contract/%s/market_chart", id, contractAddress)
+	if err != nil {
+		return nil, err
+	}
+
+	rUrl := fmt.Sprintf("%s%s?%s", c.contractUrl(), path, params.Encode())
 	resp, err := c.MakeReq(ctx, rUrl)
 	if err != nil {
 		return nil, err
@@ -92,7 +98,12 @@ func (c *ContractClient) ContractMarketChartRange(ctx context.Context, id, contr
 		opt.Apply(&params)
 	}
 
-	rUrl := fmt.Sprintf("%s/%s/%s/%s/%s?%s", c.contractUrl(), id, "contract", contractAddress, "market_chart/range", params.Encode())
+	path, err := internal.Path("/%s/contract/%s/market_chart/range", id, contractAddress)
+	if err != nil {
+		return nil, err
+	}
+
+	rUrl := fmt.Sprintf("%s%s?%s", c.contractUrl(), path, params.Encode())
 	resp, err := c.MakeReq(ctx, rUrl)
 	if err != nil {
 		return nil, err

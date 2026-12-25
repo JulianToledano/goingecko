@@ -47,7 +47,12 @@ func (c *PublicTreasuryClient) PublicTreasuryCoinIdByEntity(ctx context.Context,
 		opt.Apply(&params)
 	}
 
-	rUrl := fmt.Sprintf("%s/%s/public_treasury/%s?%s", c.URL, entity, coinID, params.Encode())
+	path, err := internal.Path("/%s/public_treasury/%s", entity, coinID)
+	if err != nil {
+		return nil, err
+	}
+
+	rUrl := fmt.Sprintf("%s%s?%s", c.URL, path, params.Encode())
 	resp, err := c.MakeReq(ctx, rUrl)
 	if err != nil {
 		return nil, err

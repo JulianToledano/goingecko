@@ -35,7 +35,12 @@ func (c *PublicTreasuryClient) PublicTreasuryHoldingChart(ctx context.Context, e
 		opt.Apply(&params)
 	}
 
-	rUrl := fmt.Sprintf("%s/public_treasury/%s/%s/holding_chart?%s", c.URL, entityID, coinID, params.Encode())
+	path, err := internal.Path("/public_treasury/%s/%s/holding_chart", entityID, coinID)
+	if err != nil {
+		return nil, err
+	}
+
+	rUrl := fmt.Sprintf("%s%s?%s", c.URL, path, params.Encode())
 	resp, err := c.MakeReq(ctx, rUrl)
 	if err != nil {
 		return nil, err

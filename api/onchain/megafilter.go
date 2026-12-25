@@ -207,5 +207,5 @@ func (c *OnchainClient) OnchainPoolsMegafilter(ctx context.Context, options ...m
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.PoolsResponse](ctx, c, "/pools/megafilter", params)
+	return get[types.PoolsResponse](ctx, c, params, "/pools/megafilter")
 }

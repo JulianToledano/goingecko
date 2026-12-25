@@ -2,7 +2,6 @@ package onchain
 
 import (
 	"context"
-	"fmt"
 	"net/url"
 
 	"github.com/JulianToledano/goingecko/v3/api/internal"
@@ -62,7 +61,7 @@ func (c *OnchainClient) OnchainTokenTopHolders(ctx context.Context, network, add
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.TopHoldersResponse](ctx, c, fmt.Sprintf("/networks/%s/tokens/%s/top_holders", network, address), params)
+	return get[types.TopHoldersResponse](ctx, c, params, "/networks/%s/tokens/%s/top_holders", network, address)
 }
 
 // OnchainTokenHoldersChart allows you to query the historical holder count of a token by network and
@@ -77,5 +76,5 @@ func (c *OnchainClient) OnchainTokenHoldersChart(ctx context.Context, network, t
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.HoldersChartResponse](ctx, c, fmt.Sprintf("/networks/%s/tokens/%s/holders_chart", network, tokenAddress), params)
+	return get[types.HoldersChartResponse](ctx, c, params, "/networks/%s/tokens/%s/holders_chart", network, tokenAddress)
 }

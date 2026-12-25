@@ -61,7 +61,12 @@ func (c *ExchangesClient) ExchangesIdTickers(ctx context.Context, id string, opt
 		opt.Apply(&params)
 	}
 
-	rUrl := fmt.Sprintf("%s/%s/tickers?%s", c.exchangesUrl(), id, params.Encode())
+	path, err := internal.Path("/%s/tickers", id)
+	if err != nil {
+		return nil, err
+	}
+
+	rUrl := fmt.Sprintf("%s%s?%s", c.exchangesUrl(), path, params.Encode())
 	resp, err := c.MakeReq(ctx, rUrl)
 	if err != nil {
 		return nil, err

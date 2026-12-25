@@ -2,7 +2,6 @@ package onchain
 
 import (
 	"context"
-	"fmt"
 	"net/url"
 
 	"github.com/JulianToledano/goingecko/v3/api/internal"
@@ -84,7 +83,7 @@ func (c *OnchainClient) OnchainPoolOHLCV(ctx context.Context, network, poolAddre
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.OHLCVResponse](ctx, c, fmt.Sprintf("/networks/%s/pools/%s/ohlcv/%s", network, poolAddress, timeframe), params)
+	return get[types.OHLCVResponse](ctx, c, params, "/networks/%s/pools/%s/ohlcv/%s", network, poolAddress, timeframe)
 }
 
 // OnchainTokenOHLCV allows you to query the OHLCV chart of a token by network and token address,
@@ -100,5 +99,5 @@ func (c *OnchainClient) OnchainTokenOHLCV(ctx context.Context, network, tokenAdd
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.OHLCVResponse](ctx, c, fmt.Sprintf("/networks/%s/tokens/%s/ohlcv/%s", network, tokenAddress, timeframe), params)
+	return get[types.OHLCVResponse](ctx, c, params, "/networks/%s/tokens/%s/ohlcv/%s", network, tokenAddress, timeframe)
 }

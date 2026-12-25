@@ -71,7 +71,12 @@ func (c *CoinsClient) CoinsId(ctx context.Context, id string, options ...coinsId
 		opt.Apply(&params)
 	}
 
-	rUrl := fmt.Sprintf("%s/%s?%s", c.coinsUrl(), id, params.Encode())
+	path, err := internal.Path("/%s", id)
+	if err != nil {
+		return nil, err
+	}
+
+	rUrl := fmt.Sprintf("%s%s?%s", c.coinsUrl(), path, params.Encode())
 	resp, err := c.MakeReq(ctx, rUrl)
 	if err != nil {
 		return nil, err

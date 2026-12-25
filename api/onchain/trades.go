@@ -2,7 +2,6 @@ package onchain
 
 import (
 	"context"
-	"fmt"
 	"net/url"
 
 	"github.com/JulianToledano/goingecko/v3/api/internal"
@@ -100,7 +99,7 @@ func (c *OnchainClient) OnchainPoolTrades(ctx context.Context, network, poolAddr
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.TradesResponse](ctx, c, fmt.Sprintf("/networks/%s/pools/%s/trades", network, poolAddress), params)
+	return get[types.TradesResponse](ctx, c, params, "/networks/%s/pools/%s/trades", network, poolAddress)
 }
 
 // OnchainPoolTradesRange allows you to query the trades of a pool between from and to. Both accept an
@@ -118,7 +117,7 @@ func (c *OnchainClient) OnchainPoolTradesRange(ctx context.Context, network, poo
 	params.Set("to", to)
 	applyOptions(params, options)
 
-	return get[types.TradesResponse](ctx, c, fmt.Sprintf("/networks/%s/pools/%s/trades/range", network, poolAddress), params)
+	return get[types.TradesResponse](ctx, c, params, "/networks/%s/pools/%s/trades/range", network, poolAddress)
 }
 
 // OnchainPoolLiquidityEvents allows you to query the add and remove liquidity events of a pool by
@@ -134,7 +133,7 @@ func (c *OnchainClient) OnchainPoolLiquidityEvents(ctx context.Context, network,
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.LiquidityEventsResponse](ctx, c, fmt.Sprintf("/networks/%s/pools/%s/liquidity_events", network, poolAddress), params)
+	return get[types.LiquidityEventsResponse](ctx, c, params, "/networks/%s/pools/%s/liquidity_events", network, poolAddress)
 }
 
 // OnchainTokenTrades allows you to query the trades across all pools of a token by network and token
@@ -149,7 +148,7 @@ func (c *OnchainClient) OnchainTokenTrades(ctx context.Context, network, tokenAd
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.TradesResponse](ctx, c, fmt.Sprintf("/networks/%s/tokens/%s/trades", network, tokenAddress), params)
+	return get[types.TradesResponse](ctx, c, params, "/networks/%s/tokens/%s/trades", network, tokenAddress)
 }
 
 // OnchainTokenTradesRange allows you to query the trades across all pools of a token between from and
@@ -167,7 +166,7 @@ func (c *OnchainClient) OnchainTokenTradesRange(ctx context.Context, network, to
 	params.Set("to", to)
 	applyOptions(params, options)
 
-	return get[types.TradesResponse](ctx, c, fmt.Sprintf("/networks/%s/tokens/%s/trades/range", network, tokenAddress), params)
+	return get[types.TradesResponse](ctx, c, params, "/networks/%s/tokens/%s/trades/range", network, tokenAddress)
 }
 
 // OnchainTokenTopTraders allows you to query the top traders of a token by network and token address.
@@ -182,5 +181,5 @@ func (c *OnchainClient) OnchainTokenTopTraders(ctx context.Context, network, tok
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.TopTradersResponse](ctx, c, fmt.Sprintf("/networks/%s/tokens/%s/top_traders", network, tokenAddress), params)
+	return get[types.TopTradersResponse](ctx, c, params, "/networks/%s/tokens/%s/top_traders", network, tokenAddress)
 }

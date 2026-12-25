@@ -40,7 +40,12 @@ func (c *CoinsClient) CoinsIdMarketChartRange(ctx context.Context, id, currency,
 		opt.Apply(&params)
 	}
 
-	rUrl := fmt.Sprintf("%s/%s/%s?%s", c.coinsUrl(), id, "market_chart/range", params.Encode())
+	path, err := internal.Path("/%s/market_chart/range", id)
+	if err != nil {
+		return nil, err
+	}
+
+	rUrl := fmt.Sprintf("%s%s?%s", c.coinsUrl(), path, params.Encode())
 	resp, err := c.MakeReq(ctx, rUrl)
 	if err != nil {
 		return nil, err

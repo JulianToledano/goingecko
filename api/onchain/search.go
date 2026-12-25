@@ -30,5 +30,5 @@ func (c *OnchainClient) OnchainSearchPools(ctx context.Context, query string, op
 	}
 	applyOptions(params, options)
 
-	return get[types.PoolsResponse](ctx, c, "/search/pools", params)
+	return get[types.PoolsResponse](ctx, c, params, "/search/pools")
 }

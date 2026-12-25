@@ -3,16 +3,21 @@ package coins
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 
 	"github.com/JulianToledano/goingecko/v3/api/coins/types"
+	"github.com/JulianToledano/goingecko/v3/api/internal"
 )
 
 // CoinsIdSupplyBreakdown allows you to query the supply breakdown of a coin based on a provided coin ID.
 //
 // This is a Pro API endpoint.
 func (c *CoinsClient) CoinsIdSupplyBreakdown(ctx context.Context, id string) (*types.SupplyBreakdown, error) {
-	rUrl := fmt.Sprintf("%s/%s/%s", c.coinsUrl(), id, "supply_breakdown")
+	path, err := internal.Path("/%s/supply_breakdown", id)
+	if err != nil {
+		return nil, err
+	}
+
+	rUrl := c.coinsUrl() + path
 	resp, err := c.MakeReq(ctx, rUrl)
 	if err != nil {
 		return nil, err

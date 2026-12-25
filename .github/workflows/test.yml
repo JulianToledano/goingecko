@@ -15,8 +15,12 @@ jobs:
     - name: Set up Go
       uses: actions/setup-go@v5
       with:
-        go-version: '1.22.4'
+        go-version-file: go.mod
         cache: true
 
     - name: Run unit tests
       run: make test
+
+    - name: Build examples
+      working-directory: docs/examples
+      run: go build ./...

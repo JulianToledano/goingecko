@@ -7,6 +7,7 @@ import (
 	"net/url"
 
 	"github.com/JulianToledano/goingecko/v3/api/coins/types"
+	"github.com/JulianToledano/goingecko/v3/api/internal"
 )
 
 // CoinsIdTotalSupplyChartRange allows you to query historical total supply of a coin within a time range.
@@ -17,7 +18,12 @@ func (c *CoinsClient) CoinsIdTotalSupplyChartRange(ctx context.Context, id, from
 	params.Add("from", from)
 	params.Add("to", to)
 
-	rUrl := fmt.Sprintf("%s/%s/%s?%s", c.coinsUrl(), id, "total_supply_chart/range", params.Encode())
+	path, err := internal.Path("/%s/total_supply_chart/range", id)
+	if err != nil {
+		return nil, err
+	}
+
+	rUrl := fmt.Sprintf("%s%s?%s", c.coinsUrl(), path, params.Encode())
 	resp, err := c.MakeReq(ctx, rUrl)
 	if err != nil {
 		return nil, err

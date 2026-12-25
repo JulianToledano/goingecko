@@ -2,7 +2,6 @@ package onchain
 
 import (
 	"context"
-	"fmt"
 	"net/url"
 
 	"github.com/JulianToledano/goingecko/v3/api/internal"
@@ -38,7 +37,7 @@ func (c *OnchainClient) OnchainToken(ctx context.Context, network, address strin
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.TokenResponse](ctx, c, fmt.Sprintf("/networks/%s/tokens/%s", network, address), params)
+	return get[types.TokenResponse](ctx, c, params, "/networks/%s/tokens/%s", network, address)
 }
 
 // OnchainTokensMulti allows you to query the market data of multiple tokens by network and token
@@ -51,7 +50,7 @@ func (c *OnchainClient) OnchainTokensMulti(ctx context.Context, network string, 
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.TokensResponse](ctx, c, fmt.Sprintf("/networks/%s/tokens/multi/%s", network, joinList(addresses)), params)
+	return get[types.TokensResponse](ctx, c, params, "/networks/%s/tokens/multi/%s", network, joinList(addresses))
 }
 
 // OnchainTokensAcrossNetworks allows you to query the market data of multiple tokens across networks in
@@ -63,13 +62,13 @@ func (c *OnchainClient) OnchainTokensAcrossNetworks(ctx context.Context, tokens 
 	params.Set("tokens", joinList(tokens))
 	applyOptions(params, options)
 
-	return get[types.TokensResponse](ctx, c, "/tokens/multi", params)
+	return get[types.TokensResponse](ctx, c, params, "/tokens/multi")
 }
 
 // OnchainTokenInfo allows you to query a token's metadata (name, symbol, CoinGecko id, socials, scores,
 // holders, etc.) by network and token contract address.
 func (c *OnchainClient) OnchainTokenInfo(ctx context.Context, network, address string) (*types.TokenInfoResponse, error) {
-	return get[types.TokenInfoResponse](ctx, c, fmt.Sprintf("/networks/%s/tokens/%s/info", network, address), url.Values{})
+	return get[types.TokenInfoResponse](ctx, c, url.Values{}, "/networks/%s/tokens/%s/info", network, address)
 }
 
 // OnchainTokensInfoRecentlyUpdated allows you to query the 100 most recently updated tokens info across
@@ -82,5 +81,5 @@ func (c *OnchainClient) OnchainTokensInfoRecentlyUpdated(ctx context.Context, op
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.RecentlyUpdatedTokensResponse](ctx, c, "/tokens/info_recently_updated", params)
+	return get[types.RecentlyUpdatedTokensResponse](ctx, c, params, "/tokens/info_recently_updated")
 }

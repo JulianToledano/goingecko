@@ -2,7 +2,6 @@ package onchain
 
 import (
 	"context"
-	"fmt"
 	"net/url"
 
 	"github.com/JulianToledano/goingecko/v3/api/internal"
@@ -26,7 +25,7 @@ func (c *OnchainClient) OnchainNetworks(ctx context.Context, options ...networks
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.NetworksResponse](ctx, c, "/networks", params)
+	return get[types.NetworksResponse](ctx, c, params, "/networks")
 }
 
 // OnchainNetworkDexes allows you to query all the DEXes supported by GeckoTerminal on a network.
@@ -38,5 +37,5 @@ func (c *OnchainClient) OnchainNetworkDexes(ctx context.Context, network string,
 	params := url.Values{}
 	applyOptions(params, options)
 
-	return get[types.DexesResponse](ctx, c, fmt.Sprintf("/networks/%s/dexes", network), params)
+	return get[types.DexesResponse](ctx, c, params, "/networks/%s/dexes", network)
 }

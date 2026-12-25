@@ -38,7 +38,12 @@ func (c *DerivativesClient) DerivativesExchangesId(ctx context.Context, id strin
 		opt.Apply(&params)
 	}
 
-	rUrl := fmt.Sprintf("%s/exchanges/%s?%s", c.derivativesUrl(), id, params.Encode())
+	path, err := internal.Path("/exchanges/%s", id)
+	if err != nil {
+		return nil, err
+	}
+
+	rUrl := fmt.Sprintf("%s%s?%s", c.derivativesUrl(), path, params.Encode())
 	resp, err := c.MakeReq(ctx, rUrl)
 	if err != nil {
 		return nil, err

@@ -8,6 +8,7 @@ import (
 	"net/url"
 
 	"github.com/JulianToledano/goingecko/v3/api/exchanges/types"
+	"github.com/JulianToledano/goingecko/v3/api/internal"
 )
 
 // ExchangesIdVolumeChart allows you to query the historical volume chart data with time in UNIX and trading volume data in BTC based on exchange’s id.
@@ -29,7 +30,12 @@ func (c *ExchangesClient) ExchangesIdVolumeChart(ctx context.Context, id, days s
 	params := url.Values{}
 	params.Add("days", days)
 
-	rUrl := fmt.Sprintf("%s/%s/volume_chart?%s", c.exchangesUrl(), id, params.Encode())
+	path, err := internal.Path("/%s/volume_chart", id)
+	if err != nil {
+		return nil, err
+	}
+
+	rUrl := fmt.Sprintf("%s%s?%s", c.exchangesUrl(), path, params.Encode())
 	resp, err := c.MakeReq(ctx, rUrl)
 	if err != nil {
 		return nil, err
