@@ -3,7 +3,9 @@ package http
 import (
 	"context"
 	"io"
+	"math"
 	"net/http"
+	"strconv"
 	"time"
 )
 
@@ -59,30 +61,48 @@ func (c *Client) MakeReq(ctx context.Context, url string) ([]byte, error) {
 		c.apiHeaderSetter(req)
 	}
 
-	code, resp, err := c.do(req)
+	code, header, resp, err := c.do(req)
 	if err != nil {
 		return nil, err
 	}
 
 	if code != http.StatusOK {
-		return nil, NewAPIError(code, resp)
+		apiErr := NewAPIError(code, resp)
+		apiErr.RetryAfter = parseRetryAfter(header.Get("Retry-After"), time.Now())
+		return nil, apiErr
 	}
 
 	return resp, nil
 }
 
-// do executes an HTTP request and returns the status code, response body and any error
-func (c *Client) do(req *http.Request) (int, []byte, error) {
+// do executes an HTTP request and returns the status code, headers, response body and any error
+func (c *Client) do(req *http.Request) (int, http.Header, []byte, error) {
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
-		return -1, nil, err
+		return -1, nil, nil, err
 	}
 	defer resp.Body.Close()
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return -1, nil, err
+		return -1, nil, nil, err
 	}
 
-	return resp.StatusCode, body, nil
+	return resp.StatusCode, resp.Header, body, nil
+}
+
+// parseRetryAfter parses a Retry-After header, which holds either a number of
+// seconds or an HTTP date. It returns zero if the value is missing, invalid or
+// in the past.
+func parseRetryAfter(value string, now time.Time) time.Duration {
+	if seconds, err := strconv.ParseInt(value, 10, 64); err == nil {
+		if seconds <= 0 || seconds > math.MaxInt64/int64(time.Second) {
+			return 0
+		}
+		return time.Duration(seconds) * time.Second
+	}
+	if date, err := http.ParseTime(value); err == nil {
+		return max(0, date.Sub(now))
+	}
+	return 0
 }

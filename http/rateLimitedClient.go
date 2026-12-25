@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"sync"
 	"time"
 
 	"golang.org/x/time/rate"
@@ -53,13 +54,20 @@ type RateLimitedClient struct {
 	Client
 	rateLimiter *rate.Limiter
 	retryPolicy RetryPolicy
+
+	// mu guards pausedUntil
+	mu sync.Mutex
+	// pausedUntil is the time before which no request is sent. It is set after
+	// a 429 and shared by all the requests of the client.
+	pausedUntil time.Time
 }
 
 // NewRateLimitedClient creates a new RateLimitedClient with the given options
-// By default, it applies CoinGecko's free tier rate limit of 30 requests per minute
+// By default, it allows 10 requests per minute, retries 429 responses up to 5 times with a base
+// delay of 2 seconds, and uses an HTTP client with a 30 second timeout
 func NewRateLimitedClient(opts ...option[*RateLimitedClient]) *RateLimitedClient {
-	// Default rate limiter for CoinGecko free tier: 30 requests per minute
-	// Using conservative 10 requests per minute to avoid 429s
+	// Conservative default of 10 requests per minute. Without an API key CoinGecko limits
+	// requests by IP and publishes no fixed number
 	defaultRateLimit := rate.NewLimiter(rate.Limit(10.0/60.0), 1)
 
 	c := &RateLimitedClient{
@@ -83,12 +91,14 @@ func NewRateLimitedClient(opts ...option[*RateLimitedClient]) *RateLimitedClient
 
 // MakeReq makes a GET request to the given URL with the configured client
 // It respects the configured rate limit before making the request
+// After a 429 response every request of this client is held back for the retry delay, which is
+// the exponential backoff or the server's Retry-After, whichever is longer. Use ctx to bound the wait
 // It returns the response body as bytes or an error if the request fails
 func (c *RateLimitedClient) MakeReq(ctx context.Context, url string) ([]byte, error) {
 	for attempt := 0; attempt <= c.retryPolicy.maxRetries; attempt++ {
-		// Wait for rate limiter permission before making the request
-		if err := c.rateLimiter.Wait(ctx); err != nil {
-			return nil, fmt.Errorf("rate limiter wait failed: %w", err)
+		// Wait for any pause and for rate limiter permission before making the request
+		if err := c.waitTurn(ctx); err != nil {
+			return nil, err
 		}
 
 		resp, err := c.Client.MakeReq(ctx, url)
@@ -102,14 +112,11 @@ func (c *RateLimitedClient) MakeReq(ctx context.Context, url string) ([]byte, er
 				if attempt < c.retryPolicy.maxRetries {
 					// Calculate exponential backoff delay
 					delay := c.retryPolicy.baseDelay * time.Duration(1<<attempt) // 2s, 4s, 8s, 16s, 32s
-
-					select {
-					case <-time.After(delay):
-						continue // retry
-					case <-ctx.Done():
-						return nil, fmt.Errorf("context canceled during retry wait: %w", ctx.Err())
-					}
+					c.pause(max(delay, apiErr.RetryAfter))
+					continue // retry once the pause is over
 				}
+				// No retry left, but other requests should still respect the server's delay
+				c.pause(apiErr.RetryAfter)
 				// If we've exhausted retries, return the 429 error
 				return nil, fmt.Errorf("max retries exceeded for rate limiting: %w", err)
 			}
@@ -122,6 +129,50 @@ func (c *RateLimitedClient) MakeReq(ctx context.Context, url string) ([]byte, er
 
 	// This should never be reached, but just in case
 	return nil, fmt.Errorf("unexpected error: max retries exceeded")
+}
+
+// pause holds back all the requests of the client for the given delay.
+// It never shortens a pause already in place.
+func (c *RateLimitedClient) pause(delay time.Duration) {
+	until := time.Now().Add(delay)
+
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if until.After(c.pausedUntil) {
+		c.pausedUntil = until
+	}
+}
+
+// pauseRemaining returns how long requests must still be held back
+func (c *RateLimitedClient) pauseRemaining() time.Duration {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return time.Until(c.pausedUntil)
+}
+
+// waitTurn blocks until the client is not paused and the rate limiter allows a request
+func (c *RateLimitedClient) waitTurn(ctx context.Context) error {
+	for {
+		for delay := c.pauseRemaining(); delay > 0; delay = c.pauseRemaining() {
+			timer := time.NewTimer(delay)
+			select {
+			case <-timer.C:
+			case <-ctx.Done():
+				timer.Stop()
+				return fmt.Errorf("context canceled during retry wait: %w", ctx.Err())
+			}
+		}
+
+		if err := c.rateLimiter.Wait(ctx); err != nil {
+			return fmt.Errorf("rate limiter wait failed: %w", err)
+		}
+
+		// Another request may have got a 429 while this one waited for the limiter.
+		// If so, start over, so that requests stay spaced out after the pause.
+		if c.pauseRemaining() <= 0 {
+			return nil
+		}
+	}
 }
 
 // GetRateLimitInfo returns information about the current rate limiter state

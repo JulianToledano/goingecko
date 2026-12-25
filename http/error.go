@@ -1,11 +1,17 @@
 package http
 
-import "fmt"
+import (
+	"fmt"
+	"time"
+)
 
 // APIError is an error returned by the client when the API returns a non-200 status code
 type APIError struct {
 	StatusCode int
 	Body       []byte
+	// RetryAfter is how long the server asked to wait before sending another
+	// request. It is zero when the response had no usable Retry-After header.
+	RetryAfter time.Duration
 }
 
 func (e *APIError) Error() string {

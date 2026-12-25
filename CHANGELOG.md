@@ -38,6 +38,13 @@ Ref: https://keepachangelog.com/en/1.0.0/
 ### Bug Fixes
 
 * [59](https://github.com/JulianToledano/goingecko/pull/59) Send slice values passed to `WithURLParams` (such as `ids`, `coin_ids` or `price_change_percentage`) as comma-separated lists instead of Go's `[a b]` format.
+* [60](https://github.com/JulianToledano/goingecko/pull/60) Fix the retry delay of `NewDefaultRateLimitedClient` and `NewDemoApiRateLimitedClient`, which was 2 nanoseconds instead of 2 seconds.
+* [60](https://github.com/JulianToledano/goingecko/pull/60) `NewDefaultClient` and `NewDefaultRateLimitedClient` now use an HTTP client with a 30 second timeout instead of `http.DefaultClient`, which has none.
+* [60](https://github.com/JulianToledano/goingecko/pull/60) `RateLimitedClient` no longer panics or stops sending requests when configured with a non-positive rate limit, a nil rate limiter or negative retries.
+
+### Improvements
+
+* [60](https://github.com/JulianToledano/goingecko/pull/60) `RateLimitedClient` respects the `Retry-After` header and holds back all its requests after a 429 response. `APIError` exposes the header as `RetryAfter`.
 
 ## [v3.2.0](https://github.com/JulianToledano/goingecko/releases/tag/v3.2.0) - 2026-07-04
 

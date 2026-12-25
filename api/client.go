@@ -67,23 +67,26 @@ func NewClient(c geckohttp.HttpClient, url string) *Client {
 	return newClient(c, url)
 }
 
-// NewDefaultClient creates a new Client using the default HTTP client and base URL
+// NewDefaultClient creates a new Client using the default base URL and an HTTP client with a
+// 30 second timeout
 func NewDefaultClient() *Client {
 	return newClient(
-		geckohttp.NewClient(
-			geckohttp.WithHttpClient[*geckohttp.Client](http.DefaultClient),
-		),
+		geckohttp.NewClient(),
 		BaseURL,
 	)
 }
 
-// NewDefaultRateLimitedClient creates a new Client using the default HTTP client and base URL
+// NewDefaultRateLimitedClient creates a new Client using the default base URL and an HTTP client
+// with a 30 second timeout. It is limited to 15 requests per minute, with 5 retry attempts and a
+// base delay of 2 seconds between retries.
+//
+// CoinGecko limits requests without an API key by IP, shared across all users on the same IP, and
+// publishes no fixed number. A 429 is therefore still possible below 15 requests per minute.
 func NewDefaultRateLimitedClient() *Client {
 	return newClient(
 		geckohttp.NewRateLimitedClient(
-			geckohttp.WithHttpClient[*geckohttp.RateLimitedClient](http.DefaultClient),
 			geckohttp.WithRateLimit[*geckohttp.RateLimitedClient](15),
-			geckohttp.WithRetryPolicy[*geckohttp.RateLimitedClient](5, 2),
+			geckohttp.WithRetryPolicy[*geckohttp.RateLimitedClient](5, 2*time.Second),
 		),
 		BaseURL,
 	)
@@ -104,7 +107,10 @@ func NewDemoApiClient(apiKey string, c *http.Client) *Client {
 // It takes an API key, HTTP client, and rate limiting configuration:
 //   - apiKey: The API key for authentication
 //   - c: The HTTP client to use for requests
-//   - reqPerMinute: Maximum number of requests allowed per minute
+//   - reqPerMinute: Maximum number of requests allowed per minute. The Demo plan allows 100, and
+//     failed requests count too. Use a lower value if the key is shared between clients
+//
+// See https://docs.coingecko.com/docs/errors-and-rate-limits
 //
 // The client is configured with 5 retry attempts and a base delay of 2 seconds between retries.
 func NewDemoApiRateLimitedClient(apiKey string, c *http.Client, reqPerMinute int) *Client {
@@ -113,7 +119,7 @@ func NewDemoApiRateLimitedClient(apiKey string, c *http.Client, reqPerMinute int
 			geckohttp.WithHttpClient[*geckohttp.RateLimitedClient](c),
 			geckohttp.WithApiHeaderFn[*geckohttp.RateLimitedClient](demoApiHeader(apiKey)),
 			geckohttp.WithRateLimit[*geckohttp.RateLimitedClient](reqPerMinute),
-			geckohttp.WithRetryPolicy[*geckohttp.RateLimitedClient](5, 2)),
+			geckohttp.WithRetryPolicy[*geckohttp.RateLimitedClient](5, 2*time.Second)),
 		BaseURL,
 	)
 }
@@ -131,7 +137,7 @@ func NewProApiClient(apiKey string, c *http.Client) *Client {
 
 // NewProApiRateLimitedClient creates a new Client configured for the Pro API with rate limiting.
 // It takes an API key, HTTP client, and rate limiting configuration parameters:
-//   - reqPerMinute: Maximum number of requests allowed per minute
+//   - reqPerMinute: Maximum number of requests allowed per minute, which depends on the paid plan
 //   - maxRetries: Maximum number of retry attempts for failed requests
 //   - baseDelay: Initial delay between retries, which will be exponentially increased
 func NewProApiRateLimitedClient(apiKey string, c *http.Client, reqPerMinute, maxRetries int, baseDelay time.Duration) *Client {
