@@ -35,9 +35,11 @@ Ref: https://keepachangelog.com/en/1.0.0/
 
 * [58](https://github.com/JulianToledano/goingecko/pull/58) Add the onchain DEX API (GeckoTerminal) endpoints: onchain prices, search and id map, pools, new and trending pools, tokens, OHLCV charts, trades and liquidity events, wallets, holders and categories.
 * [64](https://github.com/JulianToledano/goingecko/pull/64) Add the `/key` endpoint, `Key`, with the plan, rate limits and credit usage of the account.
+* [66](https://github.com/JulianToledano/goingecko/pull/66) Add `Has` to `Market`, `MarketData` and `PriceRates`, to tell the values that the API returns as `null` apart from an actual zero.
 
 ### Bug Fixes
 
+* [66](https://github.com/JulianToledano/goingecko/pull/66) `SimplePrice` and `SimpleTokenPrice` leave out the values that the API returns as `null`, instead of returning them as `0`.
 * [64](https://github.com/JulianToledano/goingecko/pull/64) The websocket client no longer includes the API key in the errors returned by `Connect`. It now sends the key in a header by default, use `websocket.WithAuthMode(websocket.AuthModeQuery)` to send it in the URL as before.
 * [64](https://github.com/JulianToledano/goingecko/pull/64) The API key is no longer sent to other hosts when a request or a websocket handshake is redirected.
 * [62](https://github.com/JulianToledano/goingecko/pull/62) `CoinsIdMarketChart` no longer sends `interval=daily` by default, so the API picks the granularity from `days`. Use `coins.WithIntervalIdMarketChart("daily")` to keep daily data.

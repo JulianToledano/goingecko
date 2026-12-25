@@ -236,8 +236,10 @@ func findMissingFields(raw any, typ reflect.Type, path string, missing map[strin
 	for typ.Kind() == reflect.Pointer {
 		typ = typ.Elem()
 	}
-	// Types with their own decoding decide what to do with unknown fields.
-	if reflect.PointerTo(typ).Implements(unmarshalerType) {
+	// Types with their own decoding decide what to do with unknown fields. Those with a Has method
+	// use it only to find nulls, so they are checked like the rest.
+	_, tracksNulls := typ.MethodByName("Has")
+	if reflect.PointerTo(typ).Implements(unmarshalerType) && !tracksNulls {
 		return
 	}
 
