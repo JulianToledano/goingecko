@@ -8,6 +8,8 @@ import (
 	"strings"
 
 	coderws "github.com/coder/websocket"
+
+	"github.com/JulianToledano/goingecko/v3/internal/redirect"
 )
 
 const (
@@ -116,7 +118,7 @@ func (c *Client) Connect(ctx context.Context) (*Conn, error) {
 	}
 
 	opts := &coderws.DialOptions{
-		HTTPClient: c.handshakeClient(),
+		HTTPClient: redirect.Client(c.httpClient, proAPIKeyHeaderKey),
 		HTTPHeader: header,
 	}
 
@@ -147,33 +149,6 @@ func (c *Client) dialConfig() (string, http.Header, error) {
 	default:
 		return "", nil, ErrInvalidAuthMode
 	}
-}
-
-// handshakeClient returns a copy of the configured HTTP client that does not send the API key to
-// other hosts. Go removes headers such as Authorization when a redirect leaves the original host,
-// but it does not know ours.
-func (c *Client) handshakeClient() *http.Client {
-	client := http.DefaultClient
-	if c.httpClient != nil {
-		client = c.httpClient
-	}
-
-	clone := *client
-	clone.CheckRedirect = func(req *http.Request, via []*http.Request) error {
-		if client.CheckRedirect != nil {
-			if err := client.CheckRedirect(req, via); err != nil {
-				return err
-			}
-		}
-		origin := via[0].URL
-		if req.URL.Host != origin.Host || (origin.Scheme == "https" && req.URL.Scheme != "https") {
-			req.Header.Del(proAPIKeyHeaderKey)
-			// With AuthModeQuery the previous URL has the key
-			req.Header.Del("Referer")
-		}
-		return nil
-	}
-	return &clone
 }
 
 // redactedError replaces an error that exposes the API key. The original can be matched with
