@@ -1,6 +1,6 @@
 module goingeckoExamples
 
-go 1.23
+go 1.26
 
 require github.com/JulianToledano/goingecko/v3 v3.0.3
 

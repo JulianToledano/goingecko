@@ -31,6 +31,14 @@ Ref: https://keepachangelog.com/en/1.0.0/
 
 ## Unreleased
 
+## [v3.3.0](https://github.com/JulianToledano/goingecko/releases/tag/v3.3.0) - 2026-12-25
+
+### API Breaking
+
+* [61](https://github.com/JulianToledano/goingecko/pull/61) `ContractAddressInfo.StatusUpdates` is now a `[]types.StatusUpdate` instead of a `[]string`, which failed to decode.
+* [61](https://github.com/JulianToledano/goingecko/pull/61) `CoinInfo` can no longer be compared with `==`, as it has the new `Platforms` map.
+* [67](https://github.com/JulianToledano/goingecko/pull/67) The minimum Go version is now 1.26, the oldest one supported by the Go team.
+
 ### Features
 
 * [58](https://github.com/JulianToledano/goingecko/pull/58) Add the onchain DEX API (GeckoTerminal) endpoints: onchain prices, search and id map, pools, new and trending pools, tokens, OHLCV charts, trades and liquidity events, wallets, holders and categories.
@@ -46,7 +54,7 @@ Ref: https://keepachangelog.com/en/1.0.0/
 * [62](https://github.com/JulianToledano/goingecko/pull/62) Escape ids, addresses and other values used in request paths. Callers that already escape them must stop doing so. Empty values, `.` and `..` now return `api.ErrInvalidPathParam` without sending a request.
 * [62](https://github.com/JulianToledano/goingecko/pull/62) `GeckoApiVersion` returns the version of the latest release.
 * [61](https://github.com/JulianToledano/goingecko/pull/61) Add the response fields missing from our types, among them coin `platforms`, `ico_data` and `status_updates`, the 1 year price change of markets, the depth of tickers, and the categories, NFTs and RWAs of search and trending.
-* [61](https://github.com/JulianToledano/goingecko/pull/61) Fix `ContractInfo` failing for coins with status updates. `ContractAddressInfo.StatusUpdates` is now a `[]types.StatusUpdate` instead of a `[]string`.
+* [61](https://github.com/JulianToledano/goingecko/pull/61) Fix `ContractInfo` failing for coins with status updates.
 * [61](https://github.com/JulianToledano/goingecko/pull/61) Fix fields that were always empty because of a wrong name: use `IndexBasisPercentage` and `LastTraded` in derivatives tickers, and `Zhtw` in `Localization`. `IndexBasicPercentage`, `LastTradedAt` and `Zhw` are deprecated. `IcoData.Links` is now decoded.
 * [61](https://github.com/JulianToledano/goingecko/pull/61) Send the `status` param set with `exchanges.WithStatus` in `ExchangesList`, it was ignored.
 * [59](https://github.com/JulianToledano/goingecko/pull/59) Send slice values passed to `WithURLParams` (such as `ids`, `coin_ids` or `price_change_percentage`) as comma-separated lists instead of Go's `[a b]` format.
