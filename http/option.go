@@ -81,12 +81,13 @@ func WithRateLimiter[T ClientLike](limiter *rate.Limiter) option[T] {
 // This option only works with RateLimitedClient - it's a no-op for regular Client.
 //
 // The retry policy uses exponential backoff, where each retry waits longer than the previous one.
-// The delay for retry n is calculated as: baseDelay * 2^n
+// The delay for retry n, counting from 0, is baseDelay * 2^n plus up to 25% of random jitter.
 //
-// If a 429 response has a Retry-After header asking for a longer delay, that delay is used instead.
-// The delay applies to all the requests of the client, not only to the one being retried.
+// Responses with status 429, 502, 503 or 504 and dropped connections are retried. If the response
+// has a Retry-After header asking for a longer delay, that delay is used instead. After a 429 the
+// delay applies to all the requests of the client, not only to the one being retried.
 //
-// For example, with baseDelay=2s:
+// For example, with baseDelay=2s, before jitter:
 // - First retry: 2s
 // - Second retry: 4s
 // - Third retry: 8s

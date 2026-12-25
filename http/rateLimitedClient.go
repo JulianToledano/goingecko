@@ -4,8 +4,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
+	"math"
+	"math/rand/v2"
 	"net/http"
 	"sync"
+	"syscall"
 	"time"
 
 	"golang.org/x/time/rate"
@@ -63,7 +67,7 @@ type RateLimitedClient struct {
 }
 
 // NewRateLimitedClient creates a new RateLimitedClient with the given options
-// By default, it allows 10 requests per minute, retries 429 responses up to 5 times with a base
+// By default, it allows 10 requests per minute, retries temporary failures up to 5 times with a base
 // delay of 2 seconds, and uses an HTTP client with a 30 second timeout
 func NewRateLimitedClient(opts ...option[*RateLimitedClient]) *RateLimitedClient {
 	// Conservative default of 10 requests per minute. Without an API key CoinGecko limits
@@ -91,44 +95,92 @@ func NewRateLimitedClient(opts ...option[*RateLimitedClient]) *RateLimitedClient
 
 // MakeReq makes a GET request to the given URL with the configured client
 // It respects the configured rate limit before making the request
-// After a 429 response every request of this client is held back for the retry delay, which is
-// the exponential backoff or the server's Retry-After, whichever is longer. Use ctx to bound the wait
+//
+// It retries 429, 502, 503 and 504 responses and dropped connections. Each retry waits for the
+// exponential backoff or the server's Retry-After, whichever is longer. After a 429 every request
+// of this client is held back for that delay, otherwise only the failed one waits. Timeouts are not
+// retried. Use ctx to bound the wait
 // It returns the response body as bytes or an error if the request fails
 func (c *RateLimitedClient) MakeReq(ctx context.Context, url string) ([]byte, error) {
-	for attempt := 0; attempt <= c.retryPolicy.maxRetries; attempt++ {
+	for attempt := 0; ; attempt++ {
 		// Wait for any pause and for rate limiter permission before making the request
 		if err := c.waitTurn(ctx); err != nil {
 			return nil, err
 		}
 
 		resp, err := c.Client.MakeReq(ctx, url)
-		if err != nil {
-			if !c.retryPolicy.withRetry {
-				return resp, err
-			}
-			// Check if this is a 429 error (rate limit exceeded)
-			var apiErr *APIError
-			if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusTooManyRequests {
-				if attempt < c.retryPolicy.maxRetries {
-					// Calculate exponential backoff delay
-					delay := c.retryPolicy.baseDelay * time.Duration(1<<attempt) // 2s, 4s, 8s, 16s, 32s
-					c.pause(max(delay, apiErr.RetryAfter))
-					continue // retry once the pause is over
-				}
-				// No retry left, but other requests should still respect the server's delay
-				c.pause(apiErr.RetryAfter)
-				// If we've exhausted retries, return the 429 error
-				return nil, fmt.Errorf("max retries exceeded for rate limiting: %w", err)
-			}
-			// For non-429 errors, return immediately
+		if err == nil {
+			return resp, nil
+		}
+		if !c.retryPolicy.withRetry || !isRetryable(err) {
 			return nil, err
 		}
-		// Success, return the response
-		return resp, nil
-	}
 
-	// This should never be reached, but just in case
-	return nil, fmt.Errorf("unexpected error: max retries exceeded")
+		var retryAfter time.Duration
+		rateLimited := false
+		var apiErr *APIError
+		if errors.As(err, &apiErr) {
+			retryAfter = apiErr.RetryAfter
+			rateLimited = apiErr.StatusCode == http.StatusTooManyRequests
+		}
+
+		if attempt >= c.retryPolicy.maxRetries {
+			if rateLimited {
+				// No retry left, but other requests should still respect the server's delay
+				c.pause(retryAfter)
+				return nil, fmt.Errorf("max retries exceeded for rate limiting: %w", err)
+			}
+			return nil, err
+		}
+
+		delay := max(c.retryPolicy.delay(attempt), retryAfter)
+		if rateLimited {
+			c.pause(delay) // waitTurn waits until the pause is over
+			continue
+		}
+		if waitErr := wait(ctx, delay); waitErr != nil {
+			// Keep the reason of the retry, it is more useful than the canceled context alone
+			return nil, fmt.Errorf("%w (last error: %w)", waitErr, err)
+		}
+	}
+}
+
+// isRetryable reports whether a failed request may succeed if it is sent again: the API is
+// limiting requests or temporarily unavailable, or the connection was dropped.
+func isRetryable(err error) bool {
+	var apiErr *APIError
+	if errors.As(err, &apiErr) {
+		switch apiErr.StatusCode {
+		case http.StatusTooManyRequests, http.StatusBadGateway, http.StatusServiceUnavailable, http.StatusGatewayTimeout:
+			return true
+		}
+		return false
+	}
+	return errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) ||
+		errors.Is(err, syscall.ECONNRESET) || errors.Is(err, syscall.EPIPE)
+}
+
+// delay returns how long to wait before a retry, counting from 0: baseDelay * 2^retry, plus up
+// to 25% of jitter so that clients that failed together do not retry together.
+func (p RetryPolicy) delay(retry int) time.Duration {
+	delay := max(0, p.baseDelay)
+	// The limit avoids overflows with a high number of retries
+	for i := 0; i < retry && delay < math.MaxInt64/4; i++ {
+		delay *= 2
+	}
+	return delay + rand.N(delay/4+1) //nolint:gosec // jitter does not need a secure source
+}
+
+// wait blocks for the given delay or until the context is done
+func wait(ctx context.Context, delay time.Duration) error {
+	timer := time.NewTimer(delay)
+	defer timer.Stop()
+	select {
+	case <-timer.C:
+		return nil
+	case <-ctx.Done():
+		return fmt.Errorf("context canceled during retry wait: %w", ctx.Err())
+	}
 }
 
 // pause holds back all the requests of the client for the given delay.
@@ -154,12 +206,8 @@ func (c *RateLimitedClient) pauseRemaining() time.Duration {
 func (c *RateLimitedClient) waitTurn(ctx context.Context) error {
 	for {
 		for delay := c.pauseRemaining(); delay > 0; delay = c.pauseRemaining() {
-			timer := time.NewTimer(delay)
-			select {
-			case <-timer.C:
-			case <-ctx.Done():
-				timer.Stop()
-				return fmt.Errorf("context canceled during retry wait: %w", ctx.Err())
+			if err := wait(ctx, delay); err != nil {
+				return err
 			}
 		}
 
