@@ -2,8 +2,6 @@ package coins
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"net/url"
 	"strconv"
 
@@ -11,20 +9,20 @@ import (
 	"github.com/JulianToledano/goingecko/v3/api/internal"
 )
 
-// listOption is an interface that extends internal.Option to provide
+// ListOption is an interface that extends internal.Option to provide
 // specific options for the CoinsList endpoint. It includes a marker
 // method IsListOption() to ensure type safety for list-specific options.
-type listOption interface {
+type ListOption interface {
 	internal.Option
 	IsListOption()
 }
 
 // WithIncludePlatform include platform and token's contract addresses, default: false.
-func WithIncludePlatform(include bool) listOption { return includePlatformOption{include: include} }
+func WithIncludePlatform(include bool) ListOption { return includePlatformOption{include: include} }
 
 // WithStatus filter by status of coins, default: active
 // valid values: active and inactive.
-func WithStatus(status string) listOption { return statusOption{status: status} }
+func WithStatus(status string) ListOption { return statusOption{status: status} }
 
 // CoinsList allows you to query all the supported coins on CoinGecko with coins id, name and symbol.
 //
@@ -38,7 +36,7 @@ func WithStatus(status string) listOption { return statusOption{status: status} 
 // 📘 Notes
 // There is no pagination required for this endpoint
 // Cache/Update Frequency: Every 5 minutes for all the API plans
-func (c *CoinsClient) CoinsList(ctx context.Context, options ...listOption) ([]*types.CoinInfo, error) {
+func (c *CoinsClient) CoinsList(ctx context.Context, options ...ListOption) ([]*types.CoinInfo, error) {
 	params := url.Values{}
 
 	// Apply all the options
@@ -46,19 +44,7 @@ func (c *CoinsClient) CoinsList(ctx context.Context, options ...listOption) ([]*
 		opt.Apply(&params)
 	}
 
-	rUrl := fmt.Sprintf("%s/%s?%s", c.coinsUrl(), "list", params.Encode())
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data []*types.CoinInfo
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-
-	return data, nil
+	return internal.GetValue[[]*types.CoinInfo](ctx, c, c.coinsUrl(), params, "/list")
 }
 
 type includePlatformOption struct{ include bool }

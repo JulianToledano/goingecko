@@ -2,7 +2,6 @@ package exchanges
 
 import (
 	"context"
-	"encoding/json"
 
 	"github.com/JulianToledano/goingecko/v3/api/exchanges/types"
 	"github.com/JulianToledano/goingecko/v3/api/internal"
@@ -17,22 +16,5 @@ import (
 //	    Tickers are limited to 100 items, to get more tickers, please go to /exchanges/{id}/tickers endpoint
 //	    Cache / Update Frequency: every 60 seconds for all the API plans
 func (c *ExchangesClient) ExchangesId(ctx context.Context, id string) (*types.ExchangeWithTicker, error) {
-	path, err := internal.Path("/%s", id)
-	if err != nil {
-		return nil, err
-	}
-
-	rUrl := c.exchangesUrl() + path
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data *types.ExchangeWithTicker
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-
-	return data, nil
+	return internal.Get[types.ExchangeWithTicker](ctx, c, c.exchangesUrl(), nil, "/%s", id)
 }

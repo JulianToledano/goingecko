@@ -2,10 +2,9 @@ package search
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"net/url"
 
+	"github.com/JulianToledano/goingecko/v3/api/internal"
 	"github.com/JulianToledano/goingecko/v3/api/search/types"
 )
 
@@ -24,17 +23,5 @@ func (c *SearchClient) Search(ctx context.Context, query string) (*types.Search,
 		params.Add("query", query)
 	}
 
-	rUrl := fmt.Sprintf("%s?%s", c.searchUrl(), params.Encode())
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data *types.Search
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-
-	return data, nil
+	return internal.Get[types.Search](ctx, c, c.searchUrl(), params, "")
 }

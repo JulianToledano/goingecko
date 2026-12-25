@@ -32,7 +32,7 @@ type Client struct {
 }
 
 // NewClient creates a new Client with the given options
-func NewClient(opts ...option[*Client]) *Client {
+func NewClient(opts ...Option[*Client]) *Client {
 	c := &Client{}
 
 	for _, opt := range opts {

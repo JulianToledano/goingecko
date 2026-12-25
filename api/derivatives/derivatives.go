@@ -2,9 +2,9 @@ package derivatives
 
 import (
 	"context"
-	"encoding/json"
 
 	"github.com/JulianToledano/goingecko/v3/api/derivatives/types"
+	"github.com/JulianToledano/goingecko/v3/api/internal"
 )
 
 // Derivatives allows you to query all the tickers from derivatives exchanges on CoinGecko.
@@ -14,16 +14,5 @@ import (
 //	    Data for open_interest and volume_24h in the endpoint responses are in USD
 //	    Cache / Update Frequency: every 30 seconds for all the API plans
 func (c *DerivativesClient) Derivatives(ctx context.Context) ([]types.Derivative, error) {
-	resp, err := c.MakeReq(ctx, c.derivativesUrl())
-	if err != nil {
-		return nil, err
-	}
-
-	var data []types.Derivative
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-
-	return data, nil
+	return internal.GetValue[[]types.Derivative](ctx, c, c.derivativesUrl(), nil, "")
 }

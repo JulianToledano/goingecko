@@ -14,12 +14,12 @@ type (
 		*Client | *RateLimitedClient
 	}
 
-	// option is a generic function type that configures a client instance
-	option[T ClientLike] func(T) T
+	// Option is a generic function type that configures a client instance
+	Option[T ClientLike] func(T) T
 )
 
 // WithHttpClient returns an option that sets the HTTP client used by the client
-func WithHttpClient[T ClientLike](client *http.Client) option[T] {
+func WithHttpClient[T ClientLike](client *http.Client) Option[T] {
 	return func(c T) T {
 		switch v := any(c).(type) {
 		case *Client:
@@ -32,7 +32,7 @@ func WithHttpClient[T ClientLike](client *http.Client) option[T] {
 }
 
 // WithApiHeaderFn returns an option that sets a function to add API headers to requests
-func WithApiHeaderFn[T ClientLike](fn ApiHeaderFn) option[T] {
+func WithApiHeaderFn[T ClientLike](fn ApiHeaderFn) Option[T] {
 	return func(c T) T {
 		switch v := any(c).(type) {
 		case *Client:
@@ -47,7 +47,7 @@ func WithApiHeaderFn[T ClientLike](fn ApiHeaderFn) option[T] {
 // WithRateLimit returns an option that sets a custom rate limiter for RateLimitedClient
 // This option only works with RateLimitedClient - it's a no-op for regular Client
 // If requestsPerMinute is not positive, the current rate limiter is kept
-func WithRateLimit[T ClientLike](requestsPerMinute int) option[T] {
+func WithRateLimit[T ClientLike](requestsPerMinute int) Option[T] {
 	return func(c T) T {
 		switch v := any(c).(type) {
 		case *RateLimitedClient:
@@ -67,7 +67,7 @@ func WithRateLimit[T ClientLike](requestsPerMinute int) option[T] {
 // WithRateLimiter returns an option that sets a custom rate limiter instance for RateLimitedClient
 // This option only works with RateLimitedClient - it's a no-op for regular Client
 // If limiter is nil, the current rate limiter is kept
-func WithRateLimiter[T ClientLike](limiter *rate.Limiter) option[T] {
+func WithRateLimiter[T ClientLike](limiter *rate.Limiter) Option[T] {
 	return func(c T) T {
 		if v, ok := any(c).(*RateLimitedClient); ok && limiter != nil {
 			v.rateLimiter = limiter
@@ -95,7 +95,7 @@ func WithRateLimiter[T ClientLike](limiter *rate.Limiter) option[T] {
 // - Fifth retry: 32s
 //
 // A negative maxRetries is treated as 0, which disables retries.
-func WithRetryPolicy[T ClientLike](maxRetries int, baseDelay time.Duration) option[T] {
+func WithRetryPolicy[T ClientLike](maxRetries int, baseDelay time.Duration) Option[T] {
 	return func(c T) T {
 		if v, ok := any(c).(*RateLimitedClient); ok {
 			v.retryPolicy = RetryPolicy{

@@ -2,35 +2,33 @@ package coins
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"net/url"
 
 	"github.com/JulianToledano/goingecko/v3/api/internal"
 	"github.com/JulianToledano/goingecko/v3/api/types"
 )
 
-// idMarketChartRangeOption is an interface that extends internal.Option to provide
+// IdMarketChartRangeOption is an interface that extends internal.Option to provide
 // specific options for the CoinsIdMarketChartRange endpoint. It includes a marker
 // method IsIdMarketChartRangeOption() to ensure type safety for market chart range-specific options.
-type idMarketChartRangeOption interface {
+type IdMarketChartRangeOption interface {
 	internal.Option
 	IsIdMarketChartRangeOption()
 }
 
 // WithIntervalIdMarketChartRange sets the interval between data points in the response.
 // Valid values: 5m, hourly, daily
-func WithIntervalIdMarketChartRange(interval string) idMarketChartRangeOption {
+func WithIntervalIdMarketChartRange(interval string) IdMarketChartRangeOption {
 	return intervalIdMarketChartRangeOption{interval}
 }
 
 // WithPrecisionIdMarketChartRange sets the number of decimal places in the response data.
 // Valid values: from 1 to 18
-func WithPrecisionIdMarketChartRange(precision string) idMarketChartRangeOption {
+func WithPrecisionIdMarketChartRange(precision string) IdMarketChartRangeOption {
 	return precisionIdMarketChartRangeOption{precision}
 }
 
-func (c *CoinsClient) CoinsIdMarketChartRange(ctx context.Context, id, currency, from, to string, options ...idMarketChartRangeOption) (*types.MarketChart, error) {
+func (c *CoinsClient) CoinsIdMarketChartRange(ctx context.Context, id, currency, from, to string, options ...IdMarketChartRangeOption) (*types.MarketChart, error) {
 	params := url.Values{}
 	params.Add("vs_currency", currency)
 	params.Add("from", from)
@@ -40,24 +38,7 @@ func (c *CoinsClient) CoinsIdMarketChartRange(ctx context.Context, id, currency,
 		opt.Apply(&params)
 	}
 
-	path, err := internal.Path("/%s/market_chart/range", id)
-	if err != nil {
-		return nil, err
-	}
-
-	rUrl := fmt.Sprintf("%s%s?%s", c.coinsUrl(), path, params.Encode())
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data *types.MarketChart
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-
-	return data, nil
+	return internal.Get[types.MarketChart](ctx, c, c.coinsUrl(), params, "/%s/market_chart/range", id)
 }
 
 type (

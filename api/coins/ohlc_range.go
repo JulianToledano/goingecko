@@ -2,8 +2,6 @@ package coins
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"net/url"
 
 	"github.com/JulianToledano/goingecko/v3/api/coins/types"
@@ -20,22 +18,5 @@ func (c *CoinsClient) CoinsOhlcRange(ctx context.Context, id, vsCurrency, from, 
 	params.Add("to", to)
 	params.Add("interval", interval)
 
-	path, err := internal.Path("/%s/ohlc/range", id)
-	if err != nil {
-		return nil, err
-	}
-
-	rUrl := fmt.Sprintf("%s%s?%s", c.coinsUrl(), path, params.Encode())
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data *types.Ohlc
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-
-	return data, nil
+	return internal.Get[types.Ohlc](ctx, c, c.coinsUrl(), params, "/%s/ohlc/range", id)
 }

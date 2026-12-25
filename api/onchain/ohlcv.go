@@ -16,17 +16,17 @@ const (
 	TimeframeSecond = "second"
 )
 
-// poolOHLCVOption is an interface that extends internal.Option to provide options specific to the
+// PoolOHLCVOption is an interface that extends internal.Option to provide options specific to the
 // pool OHLCV chart endpoint.
-type poolOHLCVOption interface {
+type PoolOHLCVOption interface {
 	internal.Option
 
 	IsOnchainPoolOHLCVOption()
 }
 
-// tokenOHLCVOption is an interface that extends internal.Option to provide options specific to the
+// TokenOHLCVOption is an interface that extends internal.Option to provide options specific to the
 // token OHLCV chart endpoint.
-type tokenOHLCVOption interface {
+type TokenOHLCVOption interface {
 	internal.Option
 
 	IsOnchainTokenOHLCVOption()
@@ -79,7 +79,7 @@ func WithIncludeEmptyIntervals(include bool) ohlcvOption {
 //	📘 Notes
 //
 //	    Each call returns at most a 6 month range, use WithBeforeTimestamp to page back.
-func (c *OnchainClient) OnchainPoolOHLCV(ctx context.Context, network, poolAddress, timeframe string, options ...poolOHLCVOption) (*types.OHLCVResponse, error) {
+func (c *OnchainClient) OnchainPoolOHLCV(ctx context.Context, network, poolAddress, timeframe string, options ...PoolOHLCVOption) (*types.OHLCVResponse, error) {
 	params := url.Values{}
 	applyOptions(params, options)
 
@@ -95,7 +95,7 @@ func (c *OnchainClient) OnchainPoolOHLCV(ctx context.Context, network, poolAddre
 //	📘 Notes
 //
 //	    Each call returns at most a 6 month range, use WithBeforeTimestamp to page back.
-func (c *OnchainClient) OnchainTokenOHLCV(ctx context.Context, network, tokenAddress, timeframe string, options ...tokenOHLCVOption) (*types.OHLCVResponse, error) {
+func (c *OnchainClient) OnchainTokenOHLCV(ctx context.Context, network, tokenAddress, timeframe string, options ...TokenOHLCVOption) (*types.OHLCVResponse, error) {
 	params := url.Values{}
 	applyOptions(params, options)
 

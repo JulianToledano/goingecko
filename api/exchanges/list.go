@@ -2,24 +2,22 @@ package exchanges
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"net/url"
 
 	"github.com/JulianToledano/goingecko/v3/api/exchanges/types"
 	"github.com/JulianToledano/goingecko/v3/api/internal"
 )
 
-// listOption is an interface that extends internal.Option to provide options specific to the exchanges list endpoint.
-type listOption interface {
+// ListOption is an interface that extends internal.Option to provide options specific to the exchanges list endpoint.
+type ListOption interface {
 	internal.Option
 
 	IsListOption()
 }
 
-// WithStatus returns a listOption that filters exchanges by their status.
+// WithStatus returns a ListOption that filters exchanges by their status.
 // The status parameter can be used to filter exchanges based on their current operational status.
-func WithStatus(status string) listOption {
+func WithStatus(status string) ListOption {
 	return statusOption{status}
 }
 
@@ -33,25 +31,13 @@ func WithStatus(status string) listOption {
 //
 //	    All the exchanges in the responses are the exchanges with active trading volume on CoinGecko, any inactive or deactivated exchanges will be removed from the list
 //	    Cache / Update Frequency: every 60 seconds for all the API plans
-func (c *ExchangesClient) ExchangesList(ctx context.Context, options ...listOption) ([]types.ExchangeId, error) {
+func (c *ExchangesClient) ExchangesList(ctx context.Context, options ...ListOption) ([]types.ExchangeId, error) {
 	params := url.Values{}
 	for _, opt := range options {
 		opt.Apply(&params)
 	}
 
-	rUrl := fmt.Sprintf("%s/list?%s", c.exchangesUrl(), params.Encode())
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data []types.ExchangeId
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-
-	return data, nil
+	return internal.GetValue[[]types.ExchangeId](ctx, c, c.exchangesUrl(), params, "/list")
 }
 
 type statusOption struct{ status string }

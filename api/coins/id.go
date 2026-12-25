@@ -2,8 +2,6 @@ package coins
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"net/url"
 	"strconv"
 
@@ -11,39 +9,39 @@ import (
 	"github.com/JulianToledano/goingecko/v3/api/internal"
 )
 
-// coinsIdOption is specific to the CoinsId function
-type coinsIdOption interface {
+// CoinsIdOption is specific to the CoinsId function
+type CoinsIdOption interface {
 	internal.Option
 	IsCoinsIdOption()
 }
 
 // WithLocalization includes localized data in the response if true.
 // Default: true
-func WithLocalization(localization bool) coinsIdOption { return localizationOption{localization} }
+func WithLocalization(localization bool) CoinsIdOption { return localizationOption{localization} }
 
 // WithTickers includes tickers data in the response if true.
 // Default: true
-func WithTickers(tickers bool) coinsIdOption { return tickersOption{tickers} }
+func WithTickers(tickers bool) CoinsIdOption { return tickersOption{tickers} }
 
 // WithMarketData includes market data in the response if true.
 // Default: true
-func WithMarketData(marketData bool) coinsIdOption { return marketDataOption{marketData} }
+func WithMarketData(marketData bool) CoinsIdOption { return marketDataOption{marketData} }
 
 // WithCommunityData includes community data in the response if true.
 // Default: true
-func WithCommunityData(communityData bool) coinsIdOption {
+func WithCommunityData(communityData bool) CoinsIdOption {
 	return communityDataOption{communityData}
 }
 
 // WithDeveloperData includes developer data in the response if true.
 // Default: true
-func WithDeveloperData(developerData bool) coinsIdOption {
+func WithDeveloperData(developerData bool) CoinsIdOption {
 	return developerDataOption{developerData}
 }
 
 // WithCoinSparkline includes sparkline data in the response if true.
 // Default: false
-func WithCoinSparkline(sparkline bool) coinsIdOption { return coinSparklineOption{sparkline} }
+func WithCoinSparkline(sparkline bool) CoinsIdOption { return coinSparklineOption{sparkline} }
 
 // CoinsId allows you to query all the coin data of a coin (name, price, market .... including exchange tickers) on
 // CoinGecko coin page based on a particular coin id.
@@ -63,7 +61,7 @@ func WithCoinSparkline(sparkline bool) coinsIdOption { return coinSparklineOptio
 // Cache/Update Frequency:
 // Every 60 seconds for all the API plans
 // Community data for Twitter and Telegram will be updated on weekly basis (Reddit community data is no longer supported)
-func (c *CoinsClient) CoinsId(ctx context.Context, id string, options ...coinsIdOption) (*types.CoinID, error) {
+func (c *CoinsClient) CoinsId(ctx context.Context, id string, options ...CoinsIdOption) (*types.CoinID, error) {
 	params := url.Values{}
 
 	// Apply all the options
@@ -71,24 +69,7 @@ func (c *CoinsClient) CoinsId(ctx context.Context, id string, options ...coinsId
 		opt.Apply(&params)
 	}
 
-	path, err := internal.Path("/%s", id)
-	if err != nil {
-		return nil, err
-	}
-
-	rUrl := fmt.Sprintf("%s%s?%s", c.coinsUrl(), path, params.Encode())
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data *types.CoinID
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-
-	return data, nil
+	return internal.Get[types.CoinID](ctx, c, c.coinsUrl(), params, "/%s", id)
 }
 
 // Define option types

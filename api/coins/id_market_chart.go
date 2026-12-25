@@ -2,31 +2,29 @@ package coins
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"net/url"
 
 	"github.com/JulianToledano/goingecko/v3/api/internal"
 	"github.com/JulianToledano/goingecko/v3/api/types"
 )
 
-// idMarketChartOption is an interface that extends internal.Option to provide
+// IdMarketChartOption is an interface that extends internal.Option to provide
 // specific options for the CoinsIdMarketChart endpoint. It includes a marker
 // method IsIdMarketChartOption() to ensure type safety for market chart-specific options.
-type idMarketChartOption interface {
+type IdMarketChartOption interface {
 	internal.Option
 	IsIdMarketChartOption()
 }
 
 // WithIntervalIdMarketChart sets the interval between data points in the response.
 // Valid values: 5m, hourly, daily
-func WithIntervalIdMarketChart(interval string) idMarketChartOption {
+func WithIntervalIdMarketChart(interval string) IdMarketChartOption {
 	return intervalIdMarketChartOptions{interval}
 }
 
 // WithPrecisionIdMarketChart sets the number of decimal places in the response data.
 // Valid values: from 1 to 18
-func WithPrecisionIdMarketChart(precision string) idMarketChartOption {
+func WithPrecisionIdMarketChart(precision string) IdMarketChartOption {
 	return precisionIdMarketChartOptions{precision}
 }
 
@@ -53,7 +51,7 @@ func WithPrecisionIdMarketChart(precision string) idMarketChartOption {
 //	    Cache / Update Frequency:
 //	        every 30 seconds for all the API plans (for last data point)
 //	        The last completed UTC day (00:00) data is available 10 minutes after midnight on the next UTC day (00:10).
-func (c *CoinsClient) CoinsIdMarketChart(ctx context.Context, id, vsCurrency, days string, options ...idMarketChartOption) (*types.MarketChart, error) {
+func (c *CoinsClient) CoinsIdMarketChart(ctx context.Context, id, vsCurrency, days string, options ...IdMarketChartOption) (*types.MarketChart, error) {
 	params := url.Values{}
 	params.Add("vs_currency", vsCurrency)
 	params.Add("days", days)
@@ -62,24 +60,7 @@ func (c *CoinsClient) CoinsIdMarketChart(ctx context.Context, id, vsCurrency, da
 		opt.Apply(&params)
 	}
 
-	path, err := internal.Path("/%s/market_chart", id)
-	if err != nil {
-		return nil, err
-	}
-
-	rUrl := fmt.Sprintf("%s%s?%s", c.coinsUrl(), path, params.Encode())
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data *types.MarketChart
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-
-	return data, nil
+	return internal.Get[types.MarketChart](ctx, c, c.coinsUrl(), params, "/%s/market_chart", id)
 }
 
 type (

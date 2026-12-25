@@ -136,7 +136,7 @@ func TestDefaultHTTPClientHasTimeout(t *testing.T) {
 
 func TestInvalidRateLimitKeepsDefault(t *testing.T) {
 	want, _, _ := NewRateLimitedClient().GetRateLimitInfo()
-	for name, opt := range map[string]option[*RateLimitedClient]{
+	for name, opt := range map[string]Option[*RateLimitedClient]{
 		"zero limit":     WithRateLimit[*RateLimitedClient](0),
 		"negative limit": WithRateLimit[*RateLimitedClient](-1),
 		"nil limiter":    WithRateLimiter[*RateLimitedClient](nil),

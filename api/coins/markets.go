@@ -2,8 +2,6 @@ package coins
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"net/url"
 	"strconv"
 	"strings"
@@ -12,42 +10,42 @@ import (
 	"github.com/JulianToledano/goingecko/v3/api/internal"
 )
 
-// marketsOption is an interface that extends internal.Option to provide
+// MarketsOption is an interface that extends internal.Option to provide
 // specific options for the CoinsMarket endpoint. It includes a marker
 // method IsMarketsOption() to ensure type safety for market-specific options.
-type marketsOption interface {
+type MarketsOption interface {
 	internal.Option
 	IsMarketsOption()
 }
 
 // WithIDs specifies the coin ids to filter results by.
 // Multiple ids can be provided as a string slice.
-func WithIDs(ids []string) marketsOption { return idsOption{ids} }
+func WithIDs(ids []string) MarketsOption { return idsOption{ids} }
 
 // WithCategory filters results by coin category.
 // Valid values include: "decentralized_finance_defi", "stablecoins", etc.
-func WithCategory(category string) marketsOption { return categoryOption{category} }
+func WithCategory(category string) MarketsOption { return categoryOption{category} }
 
 // WithOrder specifies the ordering of results.
 // Valid values: "market_cap_desc", "market_cap_asc", "volume_desc", "volume_asc",
 // "id_desc", "id_asc", "gecko_desc", "gecko_asc"
-func WithOrder(order string) marketsOption { return orderOption{order} }
+func WithOrder(order string) MarketsOption { return orderOption{order} }
 
 // WithPerPage sets the number of results per page.
 // Valid values: 1-250, default: 100
-func WithPerPage(perPage int) marketsOption { return perPageOption{perPage} }
+func WithPerPage(perPage int) MarketsOption { return perPageOption{perPage} }
 
 // WithPage specifies which page of results to return.
 // Default: 1
-func WithPage(page int) marketsOption { return pageOption{page} }
+func WithPage(page int) MarketsOption { return pageOption{page} }
 
 // WithSparkline includes sparkline data in results if true.
 // Default: false
-func WithSparkline(sparkline bool) marketsOption { return sparklineOption{sparkline} }
+func WithSparkline(sparkline bool) MarketsOption { return sparklineOption{sparkline} }
 
 // WithPriceChangePercentage includes price change percentage for specified intervals.
 // Valid intervals: "1h", "24h", "7d", "14d", "30d", "200d", "1y"
-func WithPriceChangePercentage(intervals []string) marketsOption {
+func WithPriceChangePercentage(intervals []string) MarketsOption {
 	return priceChangePercentageOption{intervals}
 }
 
@@ -60,7 +58,7 @@ func WithPriceChangePercentage(intervals []string) marketsOption {
 // 📘 Notes
 // If you provide values for both category and ids parameters, the category parameter will be prioritized over the ids parameter
 // Cache/Update Frequency: Every 45 seconds for all the API plans
-func (c *CoinsClient) CoinsMarket(ctx context.Context, currency string, options ...marketsOption) ([]*types.Market, error) {
+func (c *CoinsClient) CoinsMarket(ctx context.Context, currency string, options ...MarketsOption) ([]*types.Market, error) {
 	params := url.Values{}
 	params.Add("vs_currency", currency)
 
@@ -69,19 +67,7 @@ func (c *CoinsClient) CoinsMarket(ctx context.Context, currency string, options 
 		opt.Apply(&params)
 	}
 
-	rUrl := fmt.Sprintf("%s/%s?%s", c.coinsUrl(), "markets", params.Encode())
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data []*types.Market
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-
-	return data, nil
+	return internal.GetValue[[]*types.Market](ctx, c, c.coinsUrl(), params, "/markets")
 }
 
 // Define option types

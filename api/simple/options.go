@@ -7,40 +7,40 @@ import (
 	"github.com/JulianToledano/goingecko/v3/api/internal"
 )
 
-// priceOption is an interface that extends internal.Option with a marker method
+// PriceOption is an interface that extends internal.Option with a marker method
 // to ensure type safety for price-specific options
-type priceOption interface {
+type PriceOption interface {
 	internal.Option
 	IsPriceOption()
 }
 
-// WithIncludeMarketCapOption returns a priceOption that configures whether to include
+// WithIncludeMarketCapOption returns a PriceOption that configures whether to include
 // market cap data in the price response
-func WithIncludeMarketCapOption(includeMarketCap bool) priceOption {
+func WithIncludeMarketCapOption(includeMarketCap bool) PriceOption {
 	return includeMarketCapOption{includeMarketCap}
 }
 
-// WithIncludeDayVolumeOption returns a priceOption that configures whether to include
+// WithIncludeDayVolumeOption returns a PriceOption that configures whether to include
 // 24-hour volume data in the price response
-func WithIncludeDayVolumeOption(includeDayVolume bool) priceOption {
+func WithIncludeDayVolumeOption(includeDayVolume bool) PriceOption {
 	return includeDayVolumeOption{includeDayVolume}
 }
 
-// WithIncludeDayChangeOption returns a priceOption that configures whether to include
+// WithIncludeDayChangeOption returns a PriceOption that configures whether to include
 // 24-hour price change data in the price response
-func WithIncludeDayChangeOption(includeDayChange bool) priceOption {
+func WithIncludeDayChangeOption(includeDayChange bool) PriceOption {
 	return includeDayChangeOption{includeDayChange}
 }
 
-// WithIncludeLastTimeUpdatedAtOption returns a priceOption that configures whether to include
+// WithIncludeLastTimeUpdatedAtOption returns a PriceOption that configures whether to include
 // the last update timestamp in the price response
-func WithIncludeLastTimeUpdatedAtOption(includeLastTimeUpdatedAt bool) priceOption {
+func WithIncludeLastTimeUpdatedAtOption(includeLastTimeUpdatedAt bool) PriceOption {
 	return includeLastTimeUpdatedOption{includeLastTimeUpdatedAt}
 }
 
-// WithPrecisionOption returns a priceOption that configures the decimal precision
+// WithPrecisionOption returns a PriceOption that configures the decimal precision
 // of price values in the response
-func WithPrecisionOption(precision string) priceOption {
+func WithPrecisionOption(precision string) PriceOption {
 	return precisionOption{precision}
 }
 

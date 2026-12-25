@@ -2,11 +2,10 @@ package simple
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"net/url"
 	"strconv"
 
+	"github.com/JulianToledano/goingecko/v3/api/internal"
 	"github.com/JulianToledano/goingecko/v3/api/simple/types"
 )
 
@@ -25,7 +24,7 @@ import (
 //
 //	    You may cross-check the price on CoinGecko and learn more about our price methodology here
 //	    Cache/Update Frequency: every 30 seconds for Pro API (Analyst, Lite, Pro, Enterprise)
-func (c *SimpleClient) SimplePrice(ctx context.Context, ids, vsCurrencies string, includeMarketCap bool, options ...priceOption) (types.Price, error) {
+func (c *SimpleClient) SimplePrice(ctx context.Context, ids, vsCurrencies string, includeMarketCap bool, options ...PriceOption) (types.Price, error) {
 	params := url.Values{}
 
 	params.Add("ids", ids)
@@ -36,16 +35,5 @@ func (c *SimpleClient) SimplePrice(ctx context.Context, ids, vsCurrencies string
 		opt.Apply(&params)
 	}
 
-	rUrl := fmt.Sprintf("%s/%s?%s", c.simpleUrl(), "price", params.Encode())
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data types.Price
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-	return data, nil
+	return internal.GetValue[types.Price](ctx, c, c.simpleUrl(), params, "/price")
 }

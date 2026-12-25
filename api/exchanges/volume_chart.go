@@ -2,9 +2,7 @@ package exchanges
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
-	"fmt"
 	"net/url"
 
 	"github.com/JulianToledano/goingecko/v3/api/exchanges/types"
@@ -30,22 +28,5 @@ func (c *ExchangesClient) ExchangesIdVolumeChart(ctx context.Context, id, days s
 	params := url.Values{}
 	params.Add("days", days)
 
-	path, err := internal.Path("/%s/volume_chart", id)
-	if err != nil {
-		return nil, err
-	}
-
-	rUrl := fmt.Sprintf("%s%s?%s", c.exchangesUrl(), path, params.Encode())
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data []types.Volume
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-
-	return data, nil
+	return internal.GetValue[[]types.Volume](ctx, c, c.exchangesUrl(), params, "/%s/volume_chart", id)
 }

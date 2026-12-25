@@ -29,7 +29,7 @@ func TestPathParams(t *testing.T) {
 	c := NewClient(rec, "http://example.test")
 
 	for name, call := range map[string]func(id string) error{
-		"/coins/a%2Fb%3Fc?": func(id string) error { _, err := c.CoinsId(ctx, id); return err },
+		"/coins/a%2Fb%3Fc": func(id string) error { _, err := c.CoinsId(ctx, id); return err },
 		"/nfts/eth/contract/a%2Fb%3Fc": func(id string) error {
 			_, err := c.NftsContract(ctx, "eth", id)
 			return err

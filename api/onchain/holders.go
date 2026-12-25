@@ -8,9 +8,9 @@ import (
 	"github.com/JulianToledano/goingecko/v3/api/onchain/types"
 )
 
-// topHoldersOption is an interface that extends internal.Option to provide options specific to the
+// TopHoldersOption is an interface that extends internal.Option to provide options specific to the
 // top token holders endpoint.
-type topHoldersOption interface {
+type TopHoldersOption interface {
 	internal.Option
 
 	IsOnchainTopHoldersOption()
@@ -20,21 +20,21 @@ type topHoldersParam struct{ internal.Option }
 
 func (topHoldersParam) IsOnchainTopHoldersOption() {}
 
-// WithHolders returns a topHoldersOption that sets the number of top holders to return, any integer
+// WithHolders returns a TopHoldersOption that sets the number of top holders to return, any integer
 // or "max". Maximum: 50, or 40 on Solana. Default: "10".
-func WithHolders(holders string) topHoldersOption {
+func WithHolders(holders string) TopHoldersOption {
 	return topHoldersParam{stringValue{"holders", holders}}
 }
 
-// WithIncludePnlDetails returns a topHoldersOption that includes the PnL details of the holders.
+// WithIncludePnlDetails returns a TopHoldersOption that includes the PnL details of the holders.
 // Default: false.
-func WithIncludePnlDetails(include bool) topHoldersOption {
+func WithIncludePnlDetails(include bool) TopHoldersOption {
 	return topHoldersParam{boolValue{"include_pnl_details", include}}
 }
 
-// holdersChartOption is an interface that extends internal.Option to provide options specific to the
+// HoldersChartOption is an interface that extends internal.Option to provide options specific to the
 // historical token holders chart endpoint.
-type holdersChartOption interface {
+type HoldersChartOption interface {
 	internal.Option
 
 	IsOnchainHoldersChartOption()
@@ -44,9 +44,9 @@ type holdersChartParam struct{ internal.Option }
 
 func (holdersChartParam) IsOnchainHoldersChartOption() {}
 
-// WithDays returns a holdersChartOption that sets the number of days of the chart.
+// WithDays returns a HoldersChartOption that sets the number of days of the chart.
 // Valid values: "7" (all data), "30" (daily), "max" (weekly). Default: "7".
-func WithDays(days string) holdersChartOption {
+func WithDays(days string) HoldersChartOption {
 	return holdersChartParam{stringValue{"days", days}}
 }
 
@@ -57,7 +57,7 @@ func WithDays(days string) holdersChartOption {
 //	📘 Notes
 //
 //	    This data is in beta and only some networks are supported.
-func (c *OnchainClient) OnchainTokenTopHolders(ctx context.Context, network, address string, options ...topHoldersOption) (*types.TopHoldersResponse, error) {
+func (c *OnchainClient) OnchainTokenTopHolders(ctx context.Context, network, address string, options ...TopHoldersOption) (*types.TopHoldersResponse, error) {
 	params := url.Values{}
 	applyOptions(params, options)
 
@@ -72,7 +72,7 @@ func (c *OnchainClient) OnchainTokenTopHolders(ctx context.Context, network, add
 //	📘 Notes
 //
 //	    This data is in beta and only some networks are supported.
-func (c *OnchainClient) OnchainTokenHoldersChart(ctx context.Context, network, tokenAddress string, options ...holdersChartOption) (*types.HoldersChartResponse, error) {
+func (c *OnchainClient) OnchainTokenHoldersChart(ctx context.Context, network, tokenAddress string, options ...HoldersChartOption) (*types.HoldersChartResponse, error) {
 	params := url.Values{}
 	applyOptions(params, options)
 

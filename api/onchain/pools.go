@@ -8,9 +8,9 @@ import (
 	"github.com/JulianToledano/goingecko/v3/api/onchain/types"
 )
 
-// poolOption is an interface that extends internal.Option to provide options specific to the
+// PoolOption is an interface that extends internal.Option to provide options specific to the
 // specific and multiple pools data endpoints.
-type poolOption interface {
+type PoolOption interface {
 	internal.Option
 
 	IsOnchainPoolOption()
@@ -20,31 +20,31 @@ type poolParam struct{ internal.Option }
 
 func (poolParam) IsOnchainPoolOption() {}
 
-// WithIncludeVolumeBreakdown returns a poolOption that includes the buy, sell and net buy volume
+// WithIncludeVolumeBreakdown returns a PoolOption that includes the buy, sell and net buy volume
 // breakdown. Default: false.
-func WithIncludeVolumeBreakdown(include bool) poolOption {
+func WithIncludeVolumeBreakdown(include bool) PoolOption {
 	return poolParam{boolValue{"include_volume_breakdown", include}}
 }
 
-// poolInfoOption is an interface that extends internal.Option to provide options specific to the
+// PoolInfoOption is an interface that extends internal.Option to provide options specific to the
 // pool tokens info endpoint.
-type poolInfoOption interface {
+type PoolInfoOption interface {
 	internal.Option
 
 	IsOnchainPoolInfoOption()
 }
 
-// poolsListOption is an interface that extends internal.Option to provide options specific to the
+// PoolsListOption is an interface that extends internal.Option to provide options specific to the
 // top pools by network and top pools by DEX endpoints.
-type poolsListOption interface {
+type PoolsListOption interface {
 	internal.Option
 
 	IsOnchainPoolsListOption()
 }
 
-// tokenPoolsOption is an interface that extends internal.Option to provide options specific to the
+// TokenPoolsOption is an interface that extends internal.Option to provide options specific to the
 // top pools by token address endpoint.
-type tokenPoolsOption interface {
+type TokenPoolsOption interface {
 	internal.Option
 
 	IsOnchainTokenPoolsOption()
@@ -57,7 +57,7 @@ type tokenPoolsOption interface {
 //	    Unverified token market caps are returned as null.
 //	    locked_liquidity_percentage is updated daily.
 //	    Bonding curve pools (e.g. non-graduated launchpad pools) return launchpad_details.
-func (c *OnchainClient) OnchainPool(ctx context.Context, network, address string, options ...poolOption) (*types.PoolResponse, error) {
+func (c *OnchainClient) OnchainPool(ctx context.Context, network, address string, options ...PoolOption) (*types.PoolResponse, error) {
 	params := url.Values{}
 	applyOptions(params, options)
 
@@ -69,7 +69,7 @@ func (c *OnchainClient) OnchainPool(ctx context.Context, network, address string
 //	📘 Notes
 //
 //	    Addresses not found in GeckoTerminal are ignored.
-func (c *OnchainClient) OnchainPoolsMulti(ctx context.Context, network string, addresses []string, options ...poolOption) (*types.PoolsResponse, error) {
+func (c *OnchainClient) OnchainPoolsMulti(ctx context.Context, network string, addresses []string, options ...PoolOption) (*types.PoolsResponse, error) {
 	params := url.Values{}
 	applyOptions(params, options)
 
@@ -78,7 +78,7 @@ func (c *OnchainClient) OnchainPoolsMulti(ctx context.Context, network string, a
 
 // OnchainPoolInfo allows you to query the metadata (token details, socials, scores, etc.) of the tokens
 // of a pool by network and pool address. Use WithInclude("pool") to include the pool.
-func (c *OnchainClient) OnchainPoolInfo(ctx context.Context, network, poolAddress string, options ...poolInfoOption) (*types.PoolInfoResponse, error) {
+func (c *OnchainClient) OnchainPoolInfo(ctx context.Context, network, poolAddress string, options ...PoolInfoOption) (*types.PoolInfoResponse, error) {
 	params := url.Values{}
 	applyOptions(params, options)
 
@@ -90,7 +90,7 @@ func (c *OnchainClient) OnchainPoolInfo(ctx context.Context, network, poolAddres
 //	👍 Tips
 //
 //	    Sort with WithSort("h24_tx_count_desc") (default) or WithSort("h24_volume_usd_desc").
-func (c *OnchainClient) OnchainNetworkPools(ctx context.Context, network string, options ...poolsListOption) (*types.PoolsResponse, error) {
+func (c *OnchainClient) OnchainNetworkPools(ctx context.Context, network string, options ...PoolsListOption) (*types.PoolsResponse, error) {
 	params := url.Values{}
 	applyOptions(params, options)
 
@@ -102,7 +102,7 @@ func (c *OnchainClient) OnchainNetworkPools(ctx context.Context, network string,
 //	👍 Tips
 //
 //	    Sort with WithSort("h24_tx_count_desc") (default) or WithSort("h24_volume_usd_desc").
-func (c *OnchainClient) OnchainDexPools(ctx context.Context, network, dex string, options ...poolsListOption) (*types.PoolsResponse, error) {
+func (c *OnchainClient) OnchainDexPools(ctx context.Context, network, dex string, options ...PoolsListOption) (*types.PoolsResponse, error) {
 	params := url.Values{}
 	applyOptions(params, options)
 
@@ -115,7 +115,7 @@ func (c *OnchainClient) OnchainDexPools(ctx context.Context, network, dex string
 //
 //	    Sort with WithSort("h24_volume_usd_liquidity_desc") (default), WithSort("h24_tx_count_desc")
 //	    or WithSort("h24_volume_usd_desc").
-func (c *OnchainClient) OnchainTokenPools(ctx context.Context, network, tokenAddress string, options ...tokenPoolsOption) (*types.PoolsResponse, error) {
+func (c *OnchainClient) OnchainTokenPools(ctx context.Context, network, tokenAddress string, options ...TokenPoolsOption) (*types.PoolsResponse, error) {
 	params := url.Values{}
 	applyOptions(params, options)
 

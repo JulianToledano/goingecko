@@ -2,8 +2,6 @@ package nfts
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"net/url"
 	"strconv"
 
@@ -11,10 +9,10 @@ import (
 	"github.com/JulianToledano/goingecko/v3/api/nfts/types"
 )
 
-// listOption is an interface that extends internal.Option to provide
+// ListOption is an interface that extends internal.Option to provide
 // specific options for the NftsList endpoint. It includes a marker
 // method IsListOption() to ensure type safety for list-specific options.
-type listOption interface {
+type ListOption interface {
 	internal.Option
 	IsListOption()
 }
@@ -23,18 +21,18 @@ type listOption interface {
 // Valid values: h24_volume_native_asc, h24_volume_native_desc, floor_price_native_asc,
 // floor_price_native_desc, market_cap_native_asc, market_cap_native_desc,
 // market_cap_usd_asc, market_cap_usd_desc, etc.
-func WithOrder(order string) listOption {
+func WithOrder(order string) ListOption {
 	return orderListOption{order: order}
 }
 
 // WithPerPage specifies the number of results per page.
 // Valid values: 1..250
-func WithPerPage(perPage int64) listOption {
+func WithPerPage(perPage int64) ListOption {
 	return perPageListOption{perPage: perPage}
 }
 
 // WithPage specifies which page of results to return.
-func WithPage(page int64) listOption {
+func WithPage(page int64) ListOption {
 	return pageListOption{page: page}
 }
 
@@ -49,26 +47,14 @@ func WithPage(page int64) listOption {
 //
 //	    The responses are paginated to 100 items
 //	    Cache / Update Frequency: every 5 minutes for all the API plans
-func (c *NftsClient) NftsList(ctx context.Context, options ...listOption) ([]types.Nft, error) {
+func (c *NftsClient) NftsList(ctx context.Context, options ...ListOption) ([]types.Nft, error) {
 	params := url.Values{}
 
 	for _, opt := range options {
 		opt.Apply(&params)
 	}
 
-	rUrl := fmt.Sprintf("%s/list?%s", c.nftsUrl(), params.Encode())
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data []types.Nft
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-
-	return data, nil
+	return internal.GetValue[[]types.Nft](ctx, c, c.nftsUrl(), params, "/list")
 }
 
 type (

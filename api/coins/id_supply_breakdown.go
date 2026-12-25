@@ -2,7 +2,6 @@ package coins
 
 import (
 	"context"
-	"encoding/json"
 
 	"github.com/JulianToledano/goingecko/v3/api/coins/types"
 	"github.com/JulianToledano/goingecko/v3/api/internal"
@@ -12,22 +11,5 @@ import (
 //
 // This is a Pro API endpoint.
 func (c *CoinsClient) CoinsIdSupplyBreakdown(ctx context.Context, id string) (*types.SupplyBreakdown, error) {
-	path, err := internal.Path("/%s/supply_breakdown", id)
-	if err != nil {
-		return nil, err
-	}
-
-	rUrl := c.coinsUrl() + path
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data *types.SupplyBreakdown
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-
-	return data, nil
+	return internal.Get[types.SupplyBreakdown](ctx, c, c.coinsUrl(), nil, "/%s/supply_breakdown", id)
 }

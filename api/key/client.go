@@ -2,8 +2,6 @@ package key
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 
 	"github.com/JulianToledano/goingecko/v3/api/internal"
 	"github.com/JulianToledano/goingecko/v3/api/key/types"
@@ -25,16 +23,5 @@ func NewClient(c geckohttp.HttpClient, url string) *KeyClient {
 //
 // This is a Pro API endpoint.
 func (c *KeyClient) Key(ctx context.Context) (*types.Key, error) {
-	resp, err := c.MakeReq(ctx, fmt.Sprintf("%s/key", c.URL))
-	if err != nil {
-		return nil, err
-	}
-
-	var data *types.Key
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-
-	return data, nil
+	return internal.Get[types.Key](ctx, c, c.URL, nil, "/key")
 }
