@@ -2,8 +2,6 @@ package publicTreasury
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"net/url"
 	"strconv"
 
@@ -11,57 +9,41 @@ import (
 	"github.com/JulianToledano/goingecko/v3/api/publicTreasury/types"
 )
 
-// transactionHistoryOption is an interface that extends internal.Option to provide options specific to the public treasury transaction history endpoint.
-type transactionHistoryOption interface {
+// TransactionHistoryOption is an interface that extends internal.Option to provide options specific to the public treasury transaction history endpoint.
+type TransactionHistoryOption interface {
 	internal.Option
 
 	IsTransactionHistoryOption()
 }
 
-// WithTransactionHistoryPerPage returns a transactionHistoryOption that sets the number of transactions returned per page.
-func WithTransactionHistoryPerPage(perPage int) transactionHistoryOption {
+// WithTransactionHistoryPerPage returns a TransactionHistoryOption that sets the number of transactions returned per page.
+func WithTransactionHistoryPerPage(perPage int) TransactionHistoryOption {
 	return transactionHistoryPerPageOption{perPage}
 }
 
-// WithTransactionHistoryPage returns a transactionHistoryOption that sets the page of transactions to return.
-func WithTransactionHistoryPage(page int) transactionHistoryOption {
+// WithTransactionHistoryPage returns a TransactionHistoryOption that sets the page of transactions to return.
+func WithTransactionHistoryPage(page int) TransactionHistoryOption {
 	return transactionHistoryPageOption{page}
 }
 
-// WithTransactionHistoryOrder returns a transactionHistoryOption that sets the sort order for transactions.
-func WithTransactionHistoryOrder(order string) transactionHistoryOption {
+// WithTransactionHistoryOrder returns a TransactionHistoryOption that sets the sort order for transactions.
+func WithTransactionHistoryOrder(order string) TransactionHistoryOption {
 	return transactionHistoryOrderOption{order}
 }
 
-// WithTransactionHistoryCoinIDs returns a transactionHistoryOption that filters transactions by comma-separated coin IDs.
-func WithTransactionHistoryCoinIDs(coinIDs string) transactionHistoryOption {
+// WithTransactionHistoryCoinIDs returns a TransactionHistoryOption that filters transactions by comma-separated coin IDs.
+func WithTransactionHistoryCoinIDs(coinIDs string) TransactionHistoryOption {
 	return transactionHistoryCoinIDsOption{coinIDs}
 }
 
 // PublicTreasuryTransactionHistory allows you to query public companies' or governments' cryptocurrency transaction history by entity ID.
-func (c *PublicTreasuryClient) PublicTreasuryTransactionHistory(ctx context.Context, entityID string, options ...transactionHistoryOption) (*types.TransactionHistory, error) {
+func (c *PublicTreasuryClient) PublicTreasuryTransactionHistory(ctx context.Context, entityID string, options ...TransactionHistoryOption) (*types.TransactionHistory, error) {
 	params := url.Values{}
 	for _, opt := range options {
 		opt.Apply(&params)
 	}
 
-	path, err := internal.Path("/public_treasury/%s/transaction_history", entityID)
-	if err != nil {
-		return nil, err
-	}
-
-	rUrl := fmt.Sprintf("%s%s?%s", c.URL, path, params.Encode())
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data *types.TransactionHistory
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-	return data, nil
+	return internal.Get[types.TransactionHistory](ctx, c, c.URL, params, "/public_treasury/%s/transaction_history", entityID)
 }
 
 type transactionHistoryPerPageOption struct{ perPage int }

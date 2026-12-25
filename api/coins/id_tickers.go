@@ -2,8 +2,6 @@ package coins
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"net/url"
 	"strconv"
 
@@ -11,10 +9,10 @@ import (
 	"github.com/JulianToledano/goingecko/v3/api/internal"
 )
 
-// idTickersOption is an interface that extends internal.Option to provide
+// IdTickersOption is an interface that extends internal.Option to provide
 // specific options for the CoinsIdTickers endpoint. It includes a marker
 // method IsCoinsIdTickersOption() to ensure type safety for tickers-specific options.
-type idTickersOption interface {
+type IdTickersOption interface {
 	internal.Option
 	IsCoinsIdTickersOption()
 }
@@ -22,24 +20,24 @@ type idTickersOption interface {
 // WithExchangeId filters tickers by exchange id.
 // Multiple exchange ids can be provided as a comma-separated string.
 // Refers to /exchanges/list.
-func WithExchangeId(exchangeIds string) idTickersOption { return exchangeIdsOption{exchangeIds} }
+func WithExchangeId(exchangeIds string) IdTickersOption { return exchangeIdsOption{exchangeIds} }
 
 // WithIncludeExchangeLogo includes exchange logo URLs in the response if true.
 // Default: false
-func WithIncludeExchangeLogo(includeLogo bool) idTickersOption {
+func WithIncludeExchangeLogo(includeLogo bool) IdTickersOption {
 	return includeExchangeLogoOption{includeLogo}
 }
 
 // WithIdTickersPage specifies which page of results to return.
-func WithIdTickersPage(page int64) idTickersOption { return pageIdTickersOption{page} }
+func WithIdTickersPage(page int64) IdTickersOption { return pageIdTickersOption{page} }
 
 // WithIdTickersOrder specifies the ordering of results.
 // Valid values: "trust_score_desc", "trust_score_asc", "volume_desc", "volume_asc
-func WithIdTickersOrder(order string) idTickersOption { return orderIdTickersOption{order} }
+func WithIdTickersOrder(order string) IdTickersOption { return orderIdTickersOption{order} }
 
 // WithDepth includes the 2% orderbook depth (CostToMoveUpUsd and CostToMoveDownUsd) if "true".
 // Valid values: "true", "false". Default: "false"
-func WithDepth(depth string) idTickersOption { return depthOption{depth} }
+func WithDepth(depth string) IdTickersOption { return depthOption{depth} }
 
 // CoinsIdTickers allows you to query the coin tickers on both centralized exchange (cex) and decentralized exchange
 // (dex) based on a particular coin id.
@@ -59,7 +57,7 @@ func WithDepth(depth string) idTickersOption { return depthOption{depth} }
 // The tickers are paginated to 100 items
 // Cache / Update Frequency: every 2 minutes for all the API plans
 // When order is sorted by 'volume', converted_volume will be used instead of volume
-func (c *CoinsClient) CoinsIdTickers(ctx context.Context, id string, options ...idTickersOption) (*types.Tickers, error) {
+func (c *CoinsClient) CoinsIdTickers(ctx context.Context, id string, options ...IdTickersOption) (*types.Tickers, error) {
 	params := url.Values{}
 
 	// Apply all the options
@@ -67,24 +65,7 @@ func (c *CoinsClient) CoinsIdTickers(ctx context.Context, id string, options ...
 		opt.Apply(&params)
 	}
 
-	path, err := internal.Path("/%s/tickers", id)
-	if err != nil {
-		return nil, err
-	}
-
-	rUrl := fmt.Sprintf("%s%s?%s", c.coinsUrl(), path, params.Encode())
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data *types.Tickers
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-
-	return data, nil
+	return internal.Get[types.Tickers](ctx, c, c.coinsUrl(), params, "/%s/tickers", id)
 }
 
 // Define option types

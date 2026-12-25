@@ -2,8 +2,6 @@ package publicTreasury
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"net/url"
 	"strconv"
 
@@ -11,49 +9,37 @@ import (
 	"github.com/JulianToledano/goingecko/v3/api/publicTreasury/types"
 )
 
-// entitiesListOption is an interface that extends internal.Option to provide options specific to the entities list endpoint.
-type entitiesListOption interface {
+// EntitiesListOption is an interface that extends internal.Option to provide options specific to the entities list endpoint.
+type EntitiesListOption interface {
 	internal.Option
 
 	IsEntitiesListOption()
 }
 
-// WithEntitiesEntityType returns an entitiesListOption that filters entities by type.
+// WithEntitiesEntityType returns an EntitiesListOption that filters entities by type.
 // Supported values are "company" and "government".
-func WithEntitiesEntityType(entityType string) entitiesListOption {
+func WithEntitiesEntityType(entityType string) EntitiesListOption {
 	return entitiesEntityTypeOption{entityType}
 }
 
-// WithEntitiesPerPage returns an entitiesListOption that sets the number of entities returned per page.
-func WithEntitiesPerPage(perPage int) entitiesListOption {
+// WithEntitiesPerPage returns an EntitiesListOption that sets the number of entities returned per page.
+func WithEntitiesPerPage(perPage int) EntitiesListOption {
 	return entitiesPerPageOption{perPage}
 }
 
-// WithEntitiesPage returns an entitiesListOption that sets the page of entities to return.
-func WithEntitiesPage(page int) entitiesListOption {
+// WithEntitiesPage returns an EntitiesListOption that sets the page of entities to return.
+func WithEntitiesPage(page int) EntitiesListOption {
 	return entitiesPageOption{page}
 }
 
 // EntitiesList allows you to query all supported public treasury entities with entity ID, name, symbol, and country.
-func (c *PublicTreasuryClient) EntitiesList(ctx context.Context, options ...entitiesListOption) ([]types.Entity, error) {
+func (c *PublicTreasuryClient) EntitiesList(ctx context.Context, options ...EntitiesListOption) ([]types.Entity, error) {
 	params := url.Values{}
 	for _, opt := range options {
 		opt.Apply(&params)
 	}
 
-	rUrl := fmt.Sprintf("%s/entities/list?%s", c.URL, params.Encode())
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data []types.Entity
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-
-	return data, nil
+	return internal.GetValue[[]types.Entity](ctx, c, c.URL, params, "/entities/list")
 }
 
 type entitiesEntityTypeOption struct{ entityType string }

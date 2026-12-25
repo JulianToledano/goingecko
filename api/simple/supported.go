@@ -2,9 +2,8 @@ package simple
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 
+	"github.com/JulianToledano/goingecko/v3/api/internal"
 	"github.com/JulianToledano/goingecko/v3/api/simple/types"
 )
 
@@ -18,16 +17,5 @@ import (
 //
 //	    Cache/Update Frequency: every 30 seconds for Pro API (Analyst, Lite, Pro, Enterprise)
 func (c *SimpleClient) SimpleSupportedVsCurrency(ctx context.Context) (*types.SupportedVsCurrency, error) {
-	rUrl := fmt.Sprintf("%s/%s", c.simpleUrl(), "supported_vs_currencies")
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data *types.SupportedVsCurrency
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-	return data, nil
+	return internal.Get[types.SupportedVsCurrency](ctx, c, c.simpleUrl(), nil, "/supported_vs_currencies")
 }

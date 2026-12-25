@@ -2,8 +2,6 @@ package derivatives
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"net/url"
 	"strconv"
 
@@ -11,28 +9,28 @@ import (
 	"github.com/JulianToledano/goingecko/v3/api/internal"
 )
 
-// exchangesOption is an interface that extends internal.Option to provide options specific to the derivatives exchanges endpoint.
-type exchangesOption interface {
+// ExchangesOption is an interface that extends internal.Option to provide options specific to the derivatives exchanges endpoint.
+type ExchangesOption interface {
 	internal.Option
 
 	IsExchangesOption()
 }
 
-// WithOrderDerivativesExchanges returns an exchangesOption that sets the ordering of results.
+// WithOrderDerivativesExchanges returns an ExchangesOption that sets the ordering of results.
 // The order parameter specifies how to sort the derivatives exchanges in the response.
-func WithOrderDerivativesExchanges(order string) exchangesOption {
+func WithOrderDerivativesExchanges(order string) ExchangesOption {
 	return orderExchangeOption{order}
 }
 
-// WithPerPageDerivativesExchanges returns an exchangesOption that sets the number of results per page.
+// WithPerPageDerivativesExchanges returns an ExchangesOption that sets the number of results per page.
 // The perPage parameter specifies how many derivatives exchanges to return per page in the response.
-func WithPerPageDerivativesExchanges(perPage int64) exchangesOption {
+func WithPerPageDerivativesExchanges(perPage int64) ExchangesOption {
 	return perPageExchangeOption{perPage}
 }
 
-// WithPageDerivativesExchanges returns an exchangesOption that sets which page of results to return.
+// WithPageDerivativesExchanges returns an ExchangesOption that sets which page of results to return.
 // The page parameter specifies which page of derivatives exchanges to return in the response.
-func WithPageDerivativesExchanges(page int64) exchangesOption {
+func WithPageDerivativesExchanges(page int64) ExchangesOption {
 	return pageExchangeOption{page}
 }
 
@@ -45,25 +43,13 @@ func WithPageDerivativesExchanges(page int64) exchangesOption {
 //	📘Notes
 //
 //	    Cache / Update Frequency: every 60 seconds for all the API plans
-func (c *DerivativesClient) DerivativesExchanges(ctx context.Context, options ...exchangesOption) ([]types.Exchange, error) {
+func (c *DerivativesClient) DerivativesExchanges(ctx context.Context, options ...ExchangesOption) ([]types.Exchange, error) {
 	params := url.Values{}
 	for _, opt := range options {
 		opt.Apply(&params)
 	}
 
-	rUrl := fmt.Sprintf("%s/exchanges?%s", c.derivativesUrl(), params.Encode())
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data []types.Exchange
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-
-	return data, nil
+	return internal.GetValue[[]types.Exchange](ctx, c, c.derivativesUrl(), params, "/exchanges")
 }
 
 type (

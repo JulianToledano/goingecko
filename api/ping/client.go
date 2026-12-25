@@ -2,8 +2,6 @@ package ping
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 
 	"github.com/JulianToledano/goingecko/v3/api/internal"
 	"github.com/JulianToledano/goingecko/v3/api/ping/types"
@@ -21,14 +19,5 @@ func NewClient(c geckohttp.HttpClient, url string) *PingClient {
 }
 
 func (c *PingClient) Ping(ctx context.Context) (*types.Ping, error) {
-	resp, err := c.MakeReq(ctx, fmt.Sprintf("%s/ping", c.URL))
-	if err != nil {
-		return nil, err
-	}
-	var data *types.Ping
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-	return data, nil
+	return internal.Get[types.Ping](ctx, c, c.URL, nil, "/ping")
 }

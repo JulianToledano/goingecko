@@ -2,8 +2,6 @@ package nfts
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"net/url"
 
 	"github.com/JulianToledano/goingecko/v3/api/internal"
@@ -17,22 +15,5 @@ func (c *NftsClient) NftsIdMarketChart(ctx context.Context, id, days string) (*t
 	params := url.Values{}
 	params.Add("days", days)
 
-	path, err := internal.Path("/%s/market_chart", id)
-	if err != nil {
-		return nil, err
-	}
-
-	rUrl := fmt.Sprintf("%s%s?%s", c.nftsUrl(), path, params.Encode())
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data *types.NftMarketChart
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-
-	return data, nil
+	return internal.Get[types.NftMarketChart](ctx, c, c.nftsUrl(), params, "/%s/market_chart", id)
 }

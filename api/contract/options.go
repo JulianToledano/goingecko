@@ -6,23 +6,23 @@ import (
 	"github.com/JulianToledano/goingecko/v3/api/internal"
 )
 
-// contractOption is an interface that extends internal.Option to provide
+// ContractOption is an interface that extends internal.Option to provide
 // contract-specific market chart options
-type contractOption interface {
+type ContractOption interface {
 	internal.Option
 
 	IsMarketChartOption()
 }
 
-// WithIntervalOption returns a contractOption that sets the interval parameter
+// WithIntervalOption returns a ContractOption that sets the interval parameter
 // for market chart data requests
-func WithIntervalOption(interval string) contractOption {
+func WithIntervalOption(interval string) ContractOption {
 	return intervalContractOption{interval}
 }
 
-// WithPrecisionOption returns a contractOption that sets the precision parameter
+// WithPrecisionOption returns a ContractOption that sets the precision parameter
 // for market chart data requests
-func WithPrecisionOption(precision string) contractOption {
+func WithPrecisionOption(precision string) ContractOption {
 	return precisionContractOption{precision}
 }
 

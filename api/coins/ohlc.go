@@ -2,31 +2,29 @@ package coins
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"net/url"
 
 	"github.com/JulianToledano/goingecko/v3/api/coins/types"
 	"github.com/JulianToledano/goingecko/v3/api/internal"
 )
 
-// ohlcOption is an interface that extends internal.Option to provide
+// OhlcOption is an interface that extends internal.Option to provide
 // specific options for the CoinsOhlc endpoint. It includes a marker
 // method IsOhlcOption() to ensure type safety for OHLC-specific options.
-type ohlcOption interface {
+type OhlcOption interface {
 	internal.Option
 	IsOhlcOption()
 }
 
 // WithOhlcIntervalOption sets the interval between data points in the response.
 // Valid values: hourly, daily
-func WithOhlcIntervalOption(interval string) ohlcOption {
+func WithOhlcIntervalOption(interval string) OhlcOption {
 	return intervalOhlcOption{interval: interval}
 }
 
 // WithOhlcPrecisionOption sets the number of decimal places in the response data.
 // Valid values: from 1 to 18
-func WithOhlcPrecisionOption(precision string) ohlcOption {
+func WithOhlcPrecisionOption(precision string) OhlcOption {
 	return precisionOhlcOption{precision: precision}
 }
 
@@ -53,7 +51,7 @@ func WithOhlcPrecisionOption(precision string) ohlcOption {
 //	    Exclusive daily and hourly candle interval parameter for all paid plan subscribers (interval = daily, interval=hourly)
 //	        'daily' interval is available for 1 / 7 / 14 / 30 / 90 / 180 days only.
 //	        'hourly' interval is available for 1 /7 / 14 / 30 / 90 days only.
-func (c *CoinsClient) CoinsOhlc(ctx context.Context, id, vsCurrency, days string, options ...ohlcOption) (*types.Ohlc, error) {
+func (c *CoinsClient) CoinsOhlc(ctx context.Context, id, vsCurrency, days string, options ...OhlcOption) (*types.Ohlc, error) {
 	params := url.Values{}
 	params.Add("vs_currency", vsCurrency)
 	params.Add("days", days)
@@ -62,24 +60,7 @@ func (c *CoinsClient) CoinsOhlc(ctx context.Context, id, vsCurrency, days string
 		opt.Apply(&params)
 	}
 
-	path, err := internal.Path("/%s/ohlc", id)
-	if err != nil {
-		return nil, err
-	}
-
-	rUrl := fmt.Sprintf("%s%s?%s", c.coinsUrl(), path, params.Encode())
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data *types.Ohlc
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-
-	return data, nil
+	return internal.Get[types.Ohlc](ctx, c, c.coinsUrl(), params, "/%s/ohlc", id)
 }
 
 type (

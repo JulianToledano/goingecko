@@ -2,8 +2,6 @@ package simple
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"net/url"
 
 	"github.com/JulianToledano/goingecko/v3/api/internal"
@@ -24,7 +22,7 @@ import (
 //	    The endpoint returns the global average price of the coin that is aggregated across all active exchanges on CoinGecko
 //	    You may cross-check the price on CoinGecko and learn more about our price methodology here
 //	    Cache/Update Frequency: every 30 seconds for Pro API (Analyst, Lite, Pro, Enterprise)
-func (c *SimpleClient) SimpleTokenPrice(ctx context.Context, id, contractAddresses, vsCurrencies string, options ...priceOption) (types.TokenPrice, error) {
+func (c *SimpleClient) SimpleTokenPrice(ctx context.Context, id, contractAddresses, vsCurrencies string, options ...PriceOption) (types.TokenPrice, error) {
 	params := url.Values{}
 
 	params.Add("contract_addresses", contractAddresses)
@@ -34,21 +32,5 @@ func (c *SimpleClient) SimpleTokenPrice(ctx context.Context, id, contractAddress
 		opt.Apply(&params)
 	}
 
-	path, err := internal.Path("/token_price/%s", id)
-	if err != nil {
-		return nil, err
-	}
-
-	rUrl := fmt.Sprintf("%s%s?%s", c.simpleUrl(), path, params.Encode())
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data types.TokenPrice
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-	return data, nil
+	return internal.GetValue[types.TokenPrice](ctx, c, c.simpleUrl(), params, "/token_price/%s", id)
 }

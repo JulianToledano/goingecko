@@ -8,9 +8,9 @@ import (
 	"github.com/JulianToledano/goingecko/v3/api/onchain/types"
 )
 
-// searchPoolsOption is an interface that extends internal.Option to provide options specific to the
+// SearchPoolsOption is an interface that extends internal.Option to provide options specific to the
 // search pools endpoint.
-type searchPoolsOption interface {
+type SearchPoolsOption interface {
 	internal.Option
 
 	IsOnchainSearchPoolsOption()
@@ -23,7 +23,7 @@ type searchPoolsOption interface {
 //
 //	    Returns up to 20 pools per page, paging beyond 10 pages requires a paid plan.
 //	    Unverified token market caps are returned as null.
-func (c *OnchainClient) OnchainSearchPools(ctx context.Context, query string, options ...searchPoolsOption) (*types.PoolsResponse, error) {
+func (c *OnchainClient) OnchainSearchPools(ctx context.Context, query string, options ...SearchPoolsOption) (*types.PoolsResponse, error) {
 	params := url.Values{}
 	if query != "" {
 		params.Set("query", query)

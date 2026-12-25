@@ -2,8 +2,6 @@ package coins
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"net/url"
 
 	"github.com/JulianToledano/goingecko/v3/api/coins/types"
@@ -18,22 +16,5 @@ func (c *CoinsClient) CoinsIdTotalSupplyChartRange(ctx context.Context, id, from
 	params.Add("from", from)
 	params.Add("to", to)
 
-	path, err := internal.Path("/%s/total_supply_chart/range", id)
-	if err != nil {
-		return nil, err
-	}
-
-	rUrl := fmt.Sprintf("%s%s?%s", c.coinsUrl(), path, params.Encode())
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data *types.SupplyChart
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-
-	return data, nil
+	return internal.Get[types.SupplyChart](ctx, c, c.coinsUrl(), params, "/%s/total_supply_chart/range", id)
 }

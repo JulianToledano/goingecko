@@ -8,17 +8,17 @@ import (
 	"github.com/JulianToledano/goingecko/v3/api/onchain/types"
 )
 
-// tokenOption is an interface that extends internal.Option to provide options specific to the
+// TokenOption is an interface that extends internal.Option to provide options specific to the
 // token data endpoints.
-type tokenOption interface {
+type TokenOption interface {
 	internal.Option
 
 	IsOnchainTokenOption()
 }
 
-// recentlyUpdatedTokensOption is an interface that extends internal.Option to provide options specific
+// RecentlyUpdatedTokensOption is an interface that extends internal.Option to provide options specific
 // to the most recently updated tokens endpoint.
-type recentlyUpdatedTokensOption interface {
+type RecentlyUpdatedTokensOption interface {
 	internal.Option
 
 	IsOnchainRecentlyUpdatedTokensOption()
@@ -33,7 +33,7 @@ type recentlyUpdatedTokensOption interface {
 //	📘 Notes
 //
 //	    Unverified token market caps are returned as null.
-func (c *OnchainClient) OnchainToken(ctx context.Context, network, address string, options ...tokenOption) (*types.TokenResponse, error) {
+func (c *OnchainClient) OnchainToken(ctx context.Context, network, address string, options ...TokenOption) (*types.TokenResponse, error) {
 	params := url.Values{}
 	applyOptions(params, options)
 
@@ -46,7 +46,7 @@ func (c *OnchainClient) OnchainToken(ctx context.Context, network, address strin
 //	📘 Notes
 //
 //	    Addresses not found in GeckoTerminal are ignored.
-func (c *OnchainClient) OnchainTokensMulti(ctx context.Context, network string, addresses []string, options ...tokenOption) (*types.TokensResponse, error) {
+func (c *OnchainClient) OnchainTokensMulti(ctx context.Context, network string, addresses []string, options ...TokenOption) (*types.TokensResponse, error) {
 	params := url.Values{}
 	applyOptions(params, options)
 
@@ -57,7 +57,7 @@ func (c *OnchainClient) OnchainTokensMulti(ctx context.Context, network string, 
 // a single request. Each token is a `network_id:token_address` pair, up to 50 pairs per request.
 //
 //	👑 Exclusive for Enterprise Plan subscribers.
-func (c *OnchainClient) OnchainTokensAcrossNetworks(ctx context.Context, tokens []string, options ...tokenOption) (*types.TokensResponse, error) {
+func (c *OnchainClient) OnchainTokensAcrossNetworks(ctx context.Context, tokens []string, options ...TokenOption) (*types.TokensResponse, error) {
 	params := url.Values{}
 	params.Set("tokens", joinList(tokens))
 	applyOptions(params, options)
@@ -77,7 +77,7 @@ func (c *OnchainClient) OnchainTokenInfo(ctx context.Context, network, address s
 //	👍 Tips
 //
 //	    Use WithNetwork to filter by network and WithInclude("network") to include the networks.
-func (c *OnchainClient) OnchainTokensInfoRecentlyUpdated(ctx context.Context, options ...recentlyUpdatedTokensOption) (*types.RecentlyUpdatedTokensResponse, error) {
+func (c *OnchainClient) OnchainTokensInfoRecentlyUpdated(ctx context.Context, options ...RecentlyUpdatedTokensOption) (*types.RecentlyUpdatedTokensResponse, error) {
 	params := url.Values{}
 	applyOptions(params, options)
 

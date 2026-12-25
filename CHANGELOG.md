@@ -54,6 +54,8 @@ Ref: https://keepachangelog.com/en/1.0.0/
 
 ### Improvements
 
+* [65](https://github.com/JulianToledano/goingecko/pull/65) Export the option types of every endpoint, such as `coins.MarketsOption`, and `http.Option`, so that lists of options can be declared and built conditionally.
+* [65](https://github.com/JulianToledano/goingecko/pull/65) Endpoints that return a pointer now return `api.ErrNullResponse` when the API answers with `null`, instead of a nil pointer without an error.
 * [63](https://github.com/JulianToledano/goingecko/pull/63) `RateLimitedClient` also retries 502, 503 and 504 responses and dropped connections, and adds up to 25% of random jitter to the retry delay.
 * [63](https://github.com/JulianToledano/goingecko/pull/63) `APIError.Error()` includes the reason given by the API.
 * [60](https://github.com/JulianToledano/goingecko/pull/60) `RateLimitedClient` respects the `Retry-After` header and holds back all its requests after a 429 response. `APIError` exposes the header as `RetryAfter`.

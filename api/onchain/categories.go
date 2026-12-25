@@ -8,17 +8,17 @@ import (
 	"github.com/JulianToledano/goingecko/v3/api/onchain/types"
 )
 
-// categoriesOption is an interface that extends internal.Option to provide options specific to the
+// CategoriesOption is an interface that extends internal.Option to provide options specific to the
 // categories list endpoint.
-type categoriesOption interface {
+type CategoriesOption interface {
 	internal.Option
 
 	IsOnchainCategoriesOption()
 }
 
-// categoryPoolsOption is an interface that extends internal.Option to provide options specific to the
+// CategoryPoolsOption is an interface that extends internal.Option to provide options specific to the
 // pools by category endpoint.
-type categoryPoolsOption interface {
+type CategoryPoolsOption interface {
 	internal.Option
 
 	IsOnchainCategoryPoolsOption()
@@ -28,7 +28,7 @@ type categoryPoolsOption interface {
 // categories per page. GeckoTerminal categories are different from CoinGecko coin categories.
 //
 //	💼 Exclusive for Paid Plan subscribers (Analyst/Lite/Pro/Enterprise).
-func (c *OnchainClient) OnchainCategories(ctx context.Context, options ...categoriesOption) (*types.CategoriesResponse, error) {
+func (c *OnchainClient) OnchainCategories(ctx context.Context, options ...CategoriesOption) (*types.CategoriesResponse, error) {
 	params := url.Values{}
 	applyOptions(params, options)
 
@@ -39,7 +39,7 @@ func (c *OnchainClient) OnchainCategories(ctx context.Context, options ...catego
 // pools per page. Category IDs can be obtained from OnchainCategories.
 //
 //	💼 Exclusive for Paid Plan subscribers (Analyst/Lite/Pro/Enterprise).
-func (c *OnchainClient) OnchainCategoryPools(ctx context.Context, categoryID string, options ...categoryPoolsOption) (*types.PoolsResponse, error) {
+func (c *OnchainClient) OnchainCategoryPools(ctx context.Context, categoryID string, options ...CategoryPoolsOption) (*types.PoolsResponse, error) {
 	params := url.Values{}
 	applyOptions(params, options)
 

@@ -2,8 +2,6 @@ package contract
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"net/url"
 
 	"github.com/JulianToledano/goingecko/v3/api/internal"
@@ -31,7 +29,7 @@ import (
 //	    Cache / Update Frequency:
 //	        every 5 minutes for all the API plans
 //	        The last completed UTC day (00:00) is available 35 minutes after midnight on the next UTC day (00:35). The cache will always expire at 00:40 UTC
-func (c *ContractClient) ContractMarketChart(ctx context.Context, id, contractAddress, vsCurrency, days string, options ...contractOption) (*types.MarketChart, error) {
+func (c *ContractClient) ContractMarketChart(ctx context.Context, id, contractAddress, vsCurrency, days string, options ...ContractOption) (*types.MarketChart, error) {
 	params := url.Values{}
 	params.Add("vs_currency", vsCurrency)
 	params.Add("days", days)
@@ -40,23 +38,7 @@ func (c *ContractClient) ContractMarketChart(ctx context.Context, id, contractAd
 		opt.Apply(&params)
 	}
 
-	path, err := internal.Path("/%s/contract/%s/market_chart", id, contractAddress)
-	if err != nil {
-		return nil, err
-	}
-
-	rUrl := fmt.Sprintf("%s%s?%s", c.contractUrl(), path, params.Encode())
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data *types.MarketChart
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-	return data, nil
+	return internal.Get[types.MarketChart](ctx, c, c.contractUrl(), params, "/%s/contract/%s/market_chart", id, contractAddress)
 }
 
 // ContractMarketChartRange allows you to get the historical chart data within certain time range in UNIX along with
@@ -88,7 +70,7 @@ func (c *ContractClient) ContractMarketChart(ctx context.Context, id, contractAd
 //	        2 -90 days = 30 minutes cache
 //	        90 days = 12 hours cache
 //	        The last completed UTC day (00:00) is available 35 minutes after midnight on the next UTC day (00:35). The cache will always expire at 00:40 UTC
-func (c *ContractClient) ContractMarketChartRange(ctx context.Context, id, contractAddress, vsCurrency, from, to string, options ...contractOption) (*types.MarketChart, error) {
+func (c *ContractClient) ContractMarketChartRange(ctx context.Context, id, contractAddress, vsCurrency, from, to string, options ...ContractOption) (*types.MarketChart, error) {
 	params := url.Values{}
 	params.Add("vs_currency", vsCurrency)
 	params.Add("from", from)
@@ -98,21 +80,5 @@ func (c *ContractClient) ContractMarketChartRange(ctx context.Context, id, contr
 		opt.Apply(&params)
 	}
 
-	path, err := internal.Path("/%s/contract/%s/market_chart/range", id, contractAddress)
-	if err != nil {
-		return nil, err
-	}
-
-	rUrl := fmt.Sprintf("%s%s?%s", c.contractUrl(), path, params.Encode())
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data *types.MarketChart
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-	return data, nil
+	return internal.Get[types.MarketChart](ctx, c, c.contractUrl(), params, "/%s/contract/%s/market_chart/range", id, contractAddress)
 }

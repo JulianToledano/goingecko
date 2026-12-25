@@ -2,8 +2,6 @@ package exchanges
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"net/url"
 	"strconv"
 
@@ -11,22 +9,22 @@ import (
 	"github.com/JulianToledano/goingecko/v3/api/internal"
 )
 
-// exchangesOption is an interface that extends internal.Option to provide options specific to the exchanges endpoint.
-type exchangesOption interface {
+// ExchangesOption is an interface that extends internal.Option to provide options specific to the exchanges endpoint.
+type ExchangesOption interface {
 	internal.Option
 
 	IsExchangesOptions()
 }
 
-// WithPerPageExchagesOption returns an exchangesOption that sets the number of results per page.
+// WithPerPageExchagesOption returns an ExchangesOption that sets the number of results per page.
 // The perPage parameter specifies how many exchanges to return per page in the response.
-func WithPerPageExchagesOption(perPage int64) exchangesOption {
+func WithPerPageExchagesOption(perPage int64) ExchangesOption {
 	return perPageExchangesOption{perPage: perPage}
 }
 
-// WithPageExchagesOption returns an exchangesOption that sets which page of results to return.
+// WithPageExchagesOption returns an ExchangesOption that sets which page of results to return.
 // The page parameter specifies which page of exchanges to return in the response.
-func WithPageExchagesOption(page int64) exchangesOption {
+func WithPageExchagesOption(page int64) ExchangesOption {
 	return pageExchangesOption{page: page}
 }
 
@@ -40,25 +38,13 @@ func WithPageExchagesOption(page int64) exchangesOption {
 //
 //	    All the exchanges in the responses are the exchanges with active trading volume on CoinGecko, any inactive or deactivated exchanges will be removed from the list
 //	    Cache / Update Frequency: every 60 seconds for all the API plans
-func (c *ExchangesClient) Exchanges(ctx context.Context, options ...exchangesOption) (*types.ExchangesList, error) {
+func (c *ExchangesClient) Exchanges(ctx context.Context, options ...ExchangesOption) (*types.ExchangesList, error) {
 	params := url.Values{}
 	for _, opt := range options {
 		opt.Apply(&params)
 	}
 
-	rUrl := fmt.Sprintf("%s?%s", c.exchangesUrl(), params.Encode())
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data *types.ExchangesList
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-
-	return data, nil
+	return internal.Get[types.ExchangesList](ctx, c, c.exchangesUrl(), params, "")
 }
 
 type (

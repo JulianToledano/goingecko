@@ -2,24 +2,22 @@ package derivatives
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"net/url"
 
 	"github.com/JulianToledano/goingecko/v3/api/derivatives/types"
 	"github.com/JulianToledano/goingecko/v3/api/internal"
 )
 
-// exchangesByIdOption is an interface that extends internal.Option to provide options specific to the derivatives exchanges by ID endpoint.
-type exchangesByIdOption interface {
+// ExchangesByIdOption is an interface that extends internal.Option to provide options specific to the derivatives exchanges by ID endpoint.
+type ExchangesByIdOption interface {
 	internal.Option
 
 	IsExchangesByIdOption()
 }
 
-// WithIncludeTickersExchangesById returns an exchangesByIdOption that controls inclusion of tickers data.
+// WithIncludeTickersExchangesById returns an ExchangesByIdOption that controls inclusion of tickers data.
 // The includeTickers parameter specifies whether to include tickers data in the response.
-func WithIncludeTickersExchangesById(includeTickers string) exchangesByIdOption {
+func WithIncludeTickersExchangesById(includeTickers string) ExchangesByIdOption {
 	return includeTickersExchangesByIdOption{includeTickers}
 }
 
@@ -32,30 +30,13 @@ func WithIncludeTickersExchangesById(includeTickers string) exchangesByIdOption 
 //	📘Notes
 //
 //	    Cache / Update Frequency: every 30 seconds for all the API plans
-func (c *DerivativesClient) DerivativesExchangesId(ctx context.Context, id string, options ...exchangesByIdOption) (*types.ExchangeId, error) {
+func (c *DerivativesClient) DerivativesExchangesId(ctx context.Context, id string, options ...ExchangesByIdOption) (*types.ExchangeId, error) {
 	params := url.Values{}
 	for _, opt := range options {
 		opt.Apply(&params)
 	}
 
-	path, err := internal.Path("/exchanges/%s", id)
-	if err != nil {
-		return nil, err
-	}
-
-	rUrl := fmt.Sprintf("%s%s?%s", c.derivativesUrl(), path, params.Encode())
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data *types.ExchangeId
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-
-	return data, nil
+	return internal.Get[types.ExchangeId](ctx, c, c.derivativesUrl(), params, "/exchanges/%s", id)
 }
 
 type includeTickersExchangesByIdOption struct{ includeTickers string }

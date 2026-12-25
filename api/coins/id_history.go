@@ -2,8 +2,6 @@ package coins
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"net/url"
 	"strconv"
 
@@ -11,10 +9,10 @@ import (
 	"github.com/JulianToledano/goingecko/v3/api/internal"
 )
 
-// idHistoryOption is an interface that extends internal.Option to provide
+// IdHistoryOption is an interface that extends internal.Option to provide
 // specific options for the CoinsIdHistory endpoint. It includes a marker
 // method IsIdHistoryOption() to ensure type safety for history-specific options.
-type idHistoryOption interface {
+type IdHistoryOption interface {
 	internal.Option
 	IsIdHistoryOption()
 }
@@ -22,7 +20,7 @@ type idHistoryOption interface {
 // WithLocalizationIdHistoryOption sets whether to include localized data.
 // If true, returns localized data in response (name, description, etc.)
 // If false, returns data in English.
-func WithLocalizationIdHistoryOption(loc bool) idHistoryOption {
+func WithLocalizationIdHistoryOption(loc bool) IdHistoryOption {
 	return localizationIdHistoryOption{loc}
 }
 
@@ -40,7 +38,7 @@ func WithLocalizationIdHistoryOption(loc bool) idHistoryOption {
 //
 //	The data returned is at 00:00:00 UTC
 //	The last completed UTC day (00:00) is available 35 minutes after midnight on the next UTC day (00:35)
-func (c *CoinsClient) CoinsIdHistory(ctx context.Context, id, date string, options ...idHistoryOption) (*types.History, error) {
+func (c *CoinsClient) CoinsIdHistory(ctx context.Context, id, date string, options ...IdHistoryOption) (*types.History, error) {
 	params := url.Values{}
 	params.Set("date", date)
 
@@ -49,24 +47,7 @@ func (c *CoinsClient) CoinsIdHistory(ctx context.Context, id, date string, optio
 		opt.Apply(&params)
 	}
 
-	path, err := internal.Path("/%s/history", id)
-	if err != nil {
-		return nil, err
-	}
-
-	rUrl := fmt.Sprintf("%s%s?%s", c.coinsUrl(), path, params.Encode())
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	var data *types.History
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-
-	return data, nil
+	return internal.Get[types.History](ctx, c, c.coinsUrl(), params, "/%s/history", id)
 }
 
 type localizationIdHistoryOption struct{ localization bool }

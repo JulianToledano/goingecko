@@ -8,9 +8,9 @@ import (
 	"github.com/JulianToledano/goingecko/v3/api/onchain/types"
 )
 
-// networksOption is an interface that extends internal.Option to provide options specific to the
+// NetworksOption is an interface that extends internal.Option to provide options specific to the
 // networks and DEXes list endpoints.
-type networksOption interface {
+type NetworksOption interface {
 	internal.Option
 
 	IsOnchainNetworksOption()
@@ -21,7 +21,7 @@ type networksOption interface {
 //	👍 Tips
 //
 //	    Use the returned network ids as the network param of the other onchain endpoints.
-func (c *OnchainClient) OnchainNetworks(ctx context.Context, options ...networksOption) (*types.NetworksResponse, error) {
+func (c *OnchainClient) OnchainNetworks(ctx context.Context, options ...NetworksOption) (*types.NetworksResponse, error) {
 	params := url.Values{}
 	applyOptions(params, options)
 
@@ -33,7 +33,7 @@ func (c *OnchainClient) OnchainNetworks(ctx context.Context, options ...networks
 //	👍 Tips
 //
 //	    Use the returned DEX ids as the dex param of OnchainDexPools or WithDexes.
-func (c *OnchainClient) OnchainNetworkDexes(ctx context.Context, network string, options ...networksOption) (*types.DexesResponse, error) {
+func (c *OnchainClient) OnchainNetworkDexes(ctx context.Context, network string, options ...NetworksOption) (*types.DexesResponse, error) {
 	params := url.Values{}
 	applyOptions(params, options)
 

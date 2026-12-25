@@ -2,8 +2,8 @@ package trending
 
 import (
 	"context"
-	"encoding/json"
 
+	"github.com/JulianToledano/goingecko/v3/api/internal"
 	"github.com/JulianToledano/goingecko/v3/api/trending/types"
 )
 
@@ -17,15 +17,5 @@ import (
 //	        Top 6 trending categories (sorted by the most popular user searches)
 //	    Cache / Update Frequency: every 10 minutes for all the API plans
 func (c *TrendingClient) Trending(ctx context.Context) (*types.Trending, error) {
-	resp, err := c.MakeReq(ctx, c.trendingUrl())
-	if err != nil {
-		return nil, err
-	}
-
-	var data *types.Trending
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-	return data, nil
+	return internal.Get[types.Trending](ctx, c, c.trendingUrl(), nil, "")
 }

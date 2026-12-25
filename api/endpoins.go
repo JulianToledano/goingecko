@@ -17,6 +17,9 @@ var (
 // of the request path is empty, "." or "..".
 var ErrInvalidPathParam = internal.ErrInvalidPathParam
 
+// ErrNullResponse is returned when the API answers with a JSON null instead of an object.
+var ErrNullResponse = internal.ErrNullResponse
+
 // GeckoApiVersion returns the version of the CoinGecko API client library
 func GeckoApiVersion() string {
 	return internal.CoinGeckoAPIVersion

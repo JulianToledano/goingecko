@@ -8,25 +8,25 @@ import (
 	"github.com/JulianToledano/goingecko/v3/api/onchain/types"
 )
 
-// poolTradesOption is an interface that extends internal.Option to provide options specific to the
+// PoolTradesOption is an interface that extends internal.Option to provide options specific to the
 // trades by pool address endpoint.
-type poolTradesOption interface {
+type PoolTradesOption interface {
 	internal.Option
 
 	IsOnchainPoolTradesOption()
 }
 
-// poolTradesRangeOption is an interface that extends internal.Option to provide options specific to the
+// PoolTradesRangeOption is an interface that extends internal.Option to provide options specific to the
 // trades within time range by pool address endpoint.
-type poolTradesRangeOption interface {
+type PoolTradesRangeOption interface {
 	internal.Option
 
 	IsOnchainPoolTradesRangeOption()
 }
 
-// liquidityEventsOption is an interface that extends internal.Option to provide options specific to the
+// LiquidityEventsOption is an interface that extends internal.Option to provide options specific to the
 // liquidity events by pool address endpoint.
-type liquidityEventsOption interface {
+type LiquidityEventsOption interface {
 	internal.Option
 
 	IsOnchainLiquidityEventsOption()
@@ -36,37 +36,37 @@ type liquidityEventsParam struct{ internal.Option }
 
 func (liquidityEventsParam) IsOnchainLiquidityEventsOption() {}
 
-// WithKind returns a liquidityEventsOption that filters liquidity events by kind.
+// WithKind returns a LiquidityEventsOption that filters liquidity events by kind.
 // Valid values: "add", "remove". Omit it to return both.
-func WithKind(kind string) liquidityEventsOption {
+func WithKind(kind string) LiquidityEventsOption {
 	return liquidityEventsParam{stringValue{"kind", kind}}
 }
 
-// WithVolumeInUsdGreaterThan returns a liquidityEventsOption that only returns liquidity events with a
+// WithVolumeInUsdGreaterThan returns a LiquidityEventsOption that only returns liquidity events with a
 // volume in USD greater than volume. Must be a positive number.
-func WithVolumeInUsdGreaterThan(volume float64) liquidityEventsOption {
+func WithVolumeInUsdGreaterThan(volume float64) LiquidityEventsOption {
 	return liquidityEventsParam{floatValue{"volume_in_usd_greater_than", volume}}
 }
 
-// tokenTradesOption is an interface that extends internal.Option to provide options specific to the
+// TokenTradesOption is an interface that extends internal.Option to provide options specific to the
 // trades by token address endpoint.
-type tokenTradesOption interface {
+type TokenTradesOption interface {
 	internal.Option
 
 	IsOnchainTokenTradesOption()
 }
 
-// tokenTradesRangeOption is an interface that extends internal.Option to provide options specific to the
+// TokenTradesRangeOption is an interface that extends internal.Option to provide options specific to the
 // trades within time range by token address endpoint.
-type tokenTradesRangeOption interface {
+type TokenTradesRangeOption interface {
 	internal.Option
 
 	IsOnchainTokenTradesRangeOption()
 }
 
-// topTradersOption is an interface that extends internal.Option to provide options specific to the
+// TopTradersOption is an interface that extends internal.Option to provide options specific to the
 // top token traders endpoint.
-type topTradersOption interface {
+type TopTradersOption interface {
 	internal.Option
 
 	IsOnchainTopTradersOption()
@@ -76,15 +76,15 @@ type topTradersParam struct{ internal.Option }
 
 func (topTradersParam) IsOnchainTopTradersOption() {}
 
-// WithTraders returns a topTradersOption that sets the number of top traders to return, any integer
+// WithTraders returns a TopTradersOption that sets the number of top traders to return, any integer
 // or "max". Default: "10".
-func WithTraders(traders string) topTradersOption {
+func WithTraders(traders string) TopTradersOption {
 	return topTradersParam{stringValue{"traders", traders}}
 }
 
-// WithIncludeAddressLabel returns a topTradersOption that includes the address label data of the
+// WithIncludeAddressLabel returns a TopTradersOption that includes the address label data of the
 // traders. Default: false.
-func WithIncludeAddressLabel(include bool) topTradersOption {
+func WithIncludeAddressLabel(include bool) TopTradersOption {
 	return topTradersParam{boolValue{"include_address_label", include}}
 }
 
@@ -95,7 +95,7 @@ func WithIncludeAddressLabel(include bool) topTradersOption {
 //	    Paginate by passing Meta.NextCursor to WithCursor, it is nil on the last page.
 //	    WithTradingPeriod, WithCursor and WithPerPage require a paid plan (Analyst and above),
 //	    without them the endpoint returns the last 300 trades from the past 24 hours.
-func (c *OnchainClient) OnchainPoolTrades(ctx context.Context, network, poolAddress string, options ...poolTradesOption) (*types.TradesResponse, error) {
+func (c *OnchainClient) OnchainPoolTrades(ctx context.Context, network, poolAddress string, options ...PoolTradesOption) (*types.TradesResponse, error) {
 	params := url.Values{}
 	applyOptions(params, options)
 
@@ -111,7 +111,7 @@ func (c *OnchainClient) OnchainPoolTrades(ctx context.Context, network, poolAddr
 //
 //	    Both ends are inclusive and the window cannot exceed 30 days.
 //	    Paginate by passing Meta.NextCursor to WithCursor, it is nil on the last page.
-func (c *OnchainClient) OnchainPoolTradesRange(ctx context.Context, network, poolAddress, from, to string, options ...poolTradesRangeOption) (*types.TradesResponse, error) {
+func (c *OnchainClient) OnchainPoolTradesRange(ctx context.Context, network, poolAddress, from, to string, options ...PoolTradesRangeOption) (*types.TradesResponse, error) {
 	params := url.Values{}
 	params.Set("from", from)
 	params.Set("to", to)
@@ -129,7 +129,7 @@ func (c *OnchainClient) OnchainPoolTradesRange(ctx context.Context, network, poo
 //
 //	    Paginate by passing Meta.NextCursor to WithCursor, it is nil on the last page.
 //	    Only some networks and DEXes are supported, other pools return a 400.
-func (c *OnchainClient) OnchainPoolLiquidityEvents(ctx context.Context, network, poolAddress string, options ...liquidityEventsOption) (*types.LiquidityEventsResponse, error) {
+func (c *OnchainClient) OnchainPoolLiquidityEvents(ctx context.Context, network, poolAddress string, options ...LiquidityEventsOption) (*types.LiquidityEventsResponse, error) {
 	params := url.Values{}
 	applyOptions(params, options)
 
@@ -144,7 +144,7 @@ func (c *OnchainClient) OnchainPoolLiquidityEvents(ctx context.Context, network,
 //	📘 Notes
 //
 //	    Paginate by passing Meta.NextCursor to WithCursor, it is nil on the last page.
-func (c *OnchainClient) OnchainTokenTrades(ctx context.Context, network, tokenAddress string, options ...tokenTradesOption) (*types.TradesResponse, error) {
+func (c *OnchainClient) OnchainTokenTrades(ctx context.Context, network, tokenAddress string, options ...TokenTradesOption) (*types.TradesResponse, error) {
 	params := url.Values{}
 	applyOptions(params, options)
 
@@ -160,7 +160,7 @@ func (c *OnchainClient) OnchainTokenTrades(ctx context.Context, network, tokenAd
 //
 //	    Both ends are inclusive and the window cannot exceed 30 days.
 //	    Paginate by passing Meta.NextCursor to WithCursor, it is nil on the last page.
-func (c *OnchainClient) OnchainTokenTradesRange(ctx context.Context, network, tokenAddress, from, to string, options ...tokenTradesRangeOption) (*types.TradesResponse, error) {
+func (c *OnchainClient) OnchainTokenTradesRange(ctx context.Context, network, tokenAddress, from, to string, options ...TokenTradesRangeOption) (*types.TradesResponse, error) {
 	params := url.Values{}
 	params.Set("from", from)
 	params.Set("to", to)
@@ -177,7 +177,7 @@ func (c *OnchainClient) OnchainTokenTradesRange(ctx context.Context, network, to
 //
 //	    This data is in beta. Only tokens created after 1 September 2023 are supported, stablecoins
 //	    and wrapped native tokens are not.
-func (c *OnchainClient) OnchainTokenTopTraders(ctx context.Context, network, tokenAddress string, options ...topTradersOption) (*types.TopTradersResponse, error) {
+func (c *OnchainClient) OnchainTokenTopTraders(ctx context.Context, network, tokenAddress string, options ...TopTradersOption) (*types.TopTradersResponse, error) {
 	params := url.Values{}
 	applyOptions(params, options)
 

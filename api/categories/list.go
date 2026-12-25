@@ -2,10 +2,9 @@ package categories
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 
 	"github.com/JulianToledano/goingecko/v3/api/categories/types"
+	"github.com/JulianToledano/goingecko/v3/api/internal"
 )
 
 // CategoriesList allows you to query all the coins categories on CoinGecko.
@@ -20,15 +19,5 @@ import (
 //	    Cache / Update Frequency: every 5 minutes for all the API plans
 //	    CoinGecko categories are different from GeckoTerminal categories
 func (c *CategoriesClient) CategoriesList(ctx context.Context) (*types.CategoriesList, error) {
-	rUrl := fmt.Sprintf("%s/%s", c.categoriesUrl(), "list")
-	resp, err := c.MakeReq(ctx, rUrl)
-	if err != nil {
-		return nil, err
-	}
-	var data *types.CategoriesList
-	err = json.Unmarshal(resp, &data)
-	if err != nil {
-		return nil, err
-	}
-	return data, nil
+	return internal.Get[types.CategoriesList](ctx, c, c.categoriesUrl(), nil, "/list")
 }
