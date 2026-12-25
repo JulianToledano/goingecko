@@ -66,7 +66,8 @@ type RateLimitedClient struct {
 // By default, it allows 10 requests per minute, retries 429 responses up to 5 times with a base
 // delay of 2 seconds, and uses an HTTP client with a 30 second timeout
 func NewRateLimitedClient(opts ...option[*RateLimitedClient]) *RateLimitedClient {
-	// Conservative default of 10 requests per minute to avoid 429s on CoinGecko's free tier
+	// Conservative default of 10 requests per minute. Without an API key CoinGecko limits
+	// requests by IP and publishes no fixed number
 	defaultRateLimit := rate.NewLimiter(rate.Limit(10.0/60.0), 1)
 
 	c := &RateLimitedClient{
