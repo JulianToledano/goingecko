@@ -8,6 +8,8 @@ import (
 	"strings"
 
 	coderws "github.com/coder/websocket"
+
+	"github.com/JulianToledano/goingecko/v3/internal/redirect"
 )
 
 const (
@@ -30,8 +32,9 @@ type AuthMode string
 
 const (
 	// AuthModeQuery appends the Pro API key as the x_cg_pro_api_key query parameter.
+	// URLs are often logged by proxies, prefer AuthModeHeader when possible.
 	AuthModeQuery AuthMode = "query"
-	// AuthModeHeader sends the Pro API key in the x-cg-pro-api-key header.
+	// AuthModeHeader sends the Pro API key in the x-cg-pro-api-key header. This is the default.
 	AuthModeHeader AuthMode = "header"
 )
 
@@ -52,7 +55,7 @@ func NewClient(apiKey string, opts ...Option) *Client {
 	c := &Client{
 		apiKey:   strings.TrimSpace(apiKey),
 		url:      BaseURL,
-		authMode: AuthModeQuery,
+		authMode: AuthModeHeader,
 	}
 
 	for _, opt := range opts {
@@ -115,13 +118,13 @@ func (c *Client) Connect(ctx context.Context) (*Conn, error) {
 	}
 
 	opts := &coderws.DialOptions{
-		HTTPClient: c.httpClient,
+		HTTPClient: redirect.Client(c.httpClient, proAPIKeyHeaderKey),
 		HTTPHeader: header,
 	}
 
 	conn, _, err := coderws.Dial(ctx, dialURL, opts)
 	if err != nil {
-		return nil, err
+		return nil, redactKey(err, c.apiKey)
 	}
 
 	return &Conn{conn: conn}, nil
@@ -146,6 +149,72 @@ func (c *Client) dialConfig() (string, http.Header, error) {
 	default:
 		return "", nil, ErrInvalidAuthMode
 	}
+}
+
+// redactedError replaces an error that exposes the API key. The original can be matched with
+// errors.Is, but it can not be retrieved.
+type redactedError struct {
+	msg      string
+	original error
+	// cause is the part of the original that is safe to unwrap, if any
+	cause error
+}
+
+func (e *redactedError) Error() string        { return e.msg }
+func (e *redactedError) Unwrap() error        { return e.cause }
+func (e *redactedError) Is(target error) bool { return errors.Is(e.original, target) }
+
+// Timeout keeps url.Error.Timeout working when its cause is redacted.
+func (e *redactedError) Timeout() bool {
+	var timeout interface{ Timeout() bool }
+	return errors.As(e.original, &timeout) && timeout.Timeout()
+}
+
+// redactKey removes the API key from a dial error, which includes the request URL, and from the
+// errors it wraps. Errors that do not expose the key are returned as they are.
+func redactKey(err error, apiKey string) error {
+	secrets := []string{url.QueryEscape(apiKey), apiKey}
+	if !exposes(err, secrets) {
+		return err
+	}
+
+	redact := func(s string) string {
+		for _, secret := range secrets {
+			s = strings.ReplaceAll(s, secret, "REDACTED")
+		}
+		return s
+	}
+
+	redacted := &redactedError{msg: redact(err.Error()), original: err}
+	var urlErr *url.Error
+	if errors.As(err, &urlErr) {
+		redacted.cause = &url.Error{Op: urlErr.Op, URL: redact(urlErr.URL), Err: redactKey(urlErr.Err, apiKey)}
+	}
+	return redacted
+}
+
+// exposes reports whether the message of err, or of any error it wraps, has one of the secrets.
+func exposes(err error, secrets []string) bool {
+	if err == nil {
+		return false
+	}
+	for _, secret := range secrets {
+		if strings.Contains(err.Error(), secret) {
+			return true
+		}
+	}
+
+	switch e := err.(type) { //nolint:errorlint // every error of the tree is checked
+	case interface{ Unwrap() error }:
+		return exposes(e.Unwrap(), secrets)
+	case interface{ Unwrap() []error }:
+		for _, wrapped := range e.Unwrap() {
+			if exposes(wrapped, secrets) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func cloneHeader(header http.Header) http.Header {

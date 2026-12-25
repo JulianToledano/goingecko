@@ -44,6 +44,14 @@ var endpointTests = []struct {
 		response: `{"gecko_says":"(V3) To the Moon!"}`,
 	},
 	{
+		name: "Key",
+		call: func(ctx context.Context, c *Client) (any, error) {
+			return c.Key(ctx)
+		},
+		wantURL:  "key",
+		response: `{"plan":"Other","rate_limit_request_per_minute":1000,"monthly_call_credit":1000000,"current_total_monthly_calls":32,"current_remaining_monthly_calls":999968,"api_key_rate_limit_request_per_minute":1000,"api_key_monthly_call_credit":1000000,"api_key_current_total_monthly_calls":8}`,
+	},
+	{
 		name: "SimplePrice",
 		call: func(ctx context.Context, c *Client) (any, error) {
 			return c.SimplePrice(ctx, "bitcoin,ethereum", "usd,eur", true,

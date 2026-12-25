@@ -72,10 +72,10 @@ Key features:
 ### Derivatives Endpoints
 | Endpoint                                                   |  Status | Function                  | Plan |
 |------------------------------------------------------------|--|---------------------------|------|
-| /derivaties                                                | ✓ | Derivatives               | 🦎 |
-| /derivaties/exchanges                                      | ✓ | DerivativesExchanges      | 🦎 |
-| /derivaties/exchanges/{id}                                 | ✓ | DerivativesExchangesId    | 🦎 |
-| /derivaties/exchanges/list                                 | ✓ | DerivativesExchangesList  | 🦎 |
+| /derivatives                                               | ✓ | Derivatives               | 🦎 |
+| /derivatives/exchanges                                     | ✓ | DerivativesExchanges      | 🦎 |
+| /derivatives/exchanges/{id}                                | ✓ | DerivativesExchangesId    | 🦎 |
+| /derivatives/exchanges/list                                | ✓ | DerivativesExchangesList  | 🦎 |
 
 ### NFT Endpoints
 | Endpoint                                                       |  Status | Function     | Plan |
@@ -184,12 +184,12 @@ The onchain endpoints require an API key: 🦎 endpoints work with a free Demo k
 |-----------------------------------------|--|--------------------------|----|
 | /asset_platforms                        | ✓ | AssetPlatforms           | 🦎 |
 | /token_lists/{asset_platform_id}/all.json | ✓ | TokenListsAll           | 🦎 |
-| /key                                    | ✓ | AssetPlatforms           | 💼 |
+| /key                                    | ✓ | Key                      | 💼 |
 | /exchange_rates                         | ✓ | ExchangeRates            | 🦎 |
 | /search                                 | ✓ | Search                   | 🦎 |
 | /search/trending                        | ✓ | Trending                 | 🦎 |
 | /global                                 | ✓ | Global                   | 🦎 |
-| /global/decentralized_finance_defi      | ✓ | DecentrilizedFinanceDEFI | 🦎 |
+| /global/decentralized_finance_defi      | ✓ | DecentralizedFinanceDEFI | 🦎 |
 | /global/market_cap_chart                | ✓ | GlobalMarketCapChart     | 💼 |
 
 #### Legend
