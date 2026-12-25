@@ -116,7 +116,7 @@ func (c *Client) Connect(ctx context.Context) (*Conn, error) {
 	}
 
 	opts := &coderws.DialOptions{
-		HTTPClient: c.httpClient,
+		HTTPClient: c.handshakeClient(),
 		HTTPHeader: header,
 	}
 
@@ -149,35 +149,97 @@ func (c *Client) dialConfig() (string, http.Header, error) {
 	}
 }
 
-// redactedError is an error whose message had the API key removed.
-type redactedError struct {
-	msg string
-	err error
-}
-
-func (e *redactedError) Error() string { return e.msg }
-func (e *redactedError) Unwrap() error { return e.err }
-
-// redactKey removes the API key from a dial error, which includes the request URL. The cause can
-// still be inspected with errors.Is and errors.As, without exposing the key.
-func redactKey(err error, apiKey string) error {
-	redact := func(s string) string {
-		s = strings.ReplaceAll(s, url.QueryEscape(apiKey), "REDACTED")
-		return strings.ReplaceAll(s, apiKey, "REDACTED")
+// handshakeClient returns a copy of the configured HTTP client that does not send the API key to
+// other hosts. Go removes headers such as Authorization when a redirect leaves the original host,
+// but it does not know ours.
+func (c *Client) handshakeClient() *http.Client {
+	client := http.DefaultClient
+	if c.httpClient != nil {
+		client = c.httpClient
 	}
 
-	msg := redact(err.Error())
-	if msg == err.Error() {
+	clone := *client
+	clone.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+		if client.CheckRedirect != nil {
+			if err := client.CheckRedirect(req, via); err != nil {
+				return err
+			}
+		}
+		origin := via[0].URL
+		if req.URL.Host != origin.Host || (origin.Scheme == "https" && req.URL.Scheme != "https") {
+			req.Header.Del(proAPIKeyHeaderKey)
+			// With AuthModeQuery the previous URL has the key
+			req.Header.Del("Referer")
+		}
+		return nil
+	}
+	return &clone
+}
+
+// redactedError replaces an error that exposes the API key. The original can be matched with
+// errors.Is, but it can not be retrieved.
+type redactedError struct {
+	msg      string
+	original error
+	// cause is the part of the original that is safe to unwrap, if any
+	cause error
+}
+
+func (e *redactedError) Error() string        { return e.msg }
+func (e *redactedError) Unwrap() error        { return e.cause }
+func (e *redactedError) Is(target error) bool { return errors.Is(e.original, target) }
+
+// Timeout keeps url.Error.Timeout working when its cause is redacted.
+func (e *redactedError) Timeout() bool {
+	var timeout interface{ Timeout() bool }
+	return errors.As(e.original, &timeout) && timeout.Timeout()
+}
+
+// redactKey removes the API key from a dial error, which includes the request URL, and from the
+// errors it wraps. Errors that do not expose the key are returned as they are.
+func redactKey(err error, apiKey string) error {
+	secrets := []string{url.QueryEscape(apiKey), apiKey}
+	if !exposes(err, secrets) {
 		return err
 	}
 
-	redacted := &redactedError{msg: msg}
+	redact := func(s string) string {
+		for _, secret := range secrets {
+			s = strings.ReplaceAll(s, secret, "REDACTED")
+		}
+		return s
+	}
+
+	redacted := &redactedError{msg: redact(err.Error()), original: err}
 	var urlErr *url.Error
 	if errors.As(err, &urlErr) {
-		// The errors wrapping urlErr have the key in their message, so they are left out
-		redacted.err = &url.Error{Op: urlErr.Op, URL: redact(urlErr.URL), Err: urlErr.Err}
+		redacted.cause = &url.Error{Op: urlErr.Op, URL: redact(urlErr.URL), Err: redactKey(urlErr.Err, apiKey)}
 	}
 	return redacted
+}
+
+// exposes reports whether the message of err, or of any error it wraps, has one of the secrets.
+func exposes(err error, secrets []string) bool {
+	if err == nil {
+		return false
+	}
+	for _, secret := range secrets {
+		if strings.Contains(err.Error(), secret) {
+			return true
+		}
+	}
+
+	switch e := err.(type) { //nolint:errorlint // every error of the tree is checked
+	case interface{ Unwrap() error }:
+		return exposes(e.Unwrap(), secrets)
+	case interface{ Unwrap() []error }:
+		for _, wrapped := range e.Unwrap() {
+			if exposes(wrapped, secrets) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func cloneHeader(header http.Header) http.Header {
