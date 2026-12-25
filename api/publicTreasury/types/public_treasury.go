@@ -1,10 +1,11 @@
 package types
 
 type Entity struct {
-	ID      string `json:"id"`
-	Symbol  string `json:"symbol"`
-	Name    string `json:"name"`
-	Country string `json:"country"`
+	ID      string  `json:"id"`
+	Symbol  string  `json:"symbol"`
+	Name    string  `json:"name"`
+	Country string  `json:"country"`
+	Figi    *string `json:"figi"`
 }
 
 type Treasury struct {
@@ -38,6 +39,7 @@ type EntityTreasury struct {
 	MNav                       float64                 `json:"m_nav"`
 	TotalAssetValuePerShareUsd float64                 `json:"total_asset_value_per_share_usd"`
 	Holdings                   []EntityTreasuryHolding `json:"holdings"`
+	Figi                       *string                 `json:"figi"`
 }
 
 type EntityTreasuryHolding struct {

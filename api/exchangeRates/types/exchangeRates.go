@@ -88,4 +88,25 @@ type coinRates struct {
 	Gtq  rateInfo `json:"gtq"`
 	Lbp  rateInfo `json:"lbp"`
 	Amd  rateInfo `json:"amd"`
+	Aoa  rateInfo `json:"aoa"`
+	Azn  rateInfo `json:"azn"`
+	Bgn  rateInfo `json:"bgn"`
+	Bob  rateInfo `json:"bob"`
+	Egp  rateInfo `json:"egp"`
+	Etb  rateInfo `json:"etb"`
+	Ghs  rateInfo `json:"ghs"`
+	Isk  rateInfo `json:"isk"`
+	Jmd  rateInfo `json:"jmd"`
+	Jod  rateInfo `json:"jod"`
+	Khr  rateInfo `json:"khr"`
+	Kzt  rateInfo `json:"kzt"`
+	Mad  rateInfo `json:"mad"`
+	Mdl  rateInfo `json:"mdl"`
+	Mga  rateInfo `json:"mga"`
+	Pgk  rateInfo `json:"pgk"`
+	Ugx  rateInfo `json:"ugx"`
+	Uyu  rateInfo `json:"uyu"`
+	Uzs  rateInfo `json:"uzs"`
+	Xaf  rateInfo `json:"xaf"`
+	Xof  rateInfo `json:"xof"`
 }

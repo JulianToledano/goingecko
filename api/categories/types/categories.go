@@ -18,4 +18,5 @@ type CategoryWithMarketData struct {
 	Top3Coins          []string `json:"top_3_coins"`
 	Volume24h          float64  `json:"volume_24h"`
 	UpdatedAt          string   `json:"updated_at"`
+	Top3CoinsID        []string `json:"top_3_coins_id"`
 }

@@ -21,3 +21,9 @@ lint-fix:
 test:
 	@echo "--> Running tests"
 	@go test ./... -v
+
+# Runs every endpoint against the live API. Needs a Demo API key, see .env.example.
+# Use `make test-integration ARGS=-strict-fields` to fail on response fields missing from our types.
+test-integration:
+	@echo "--> Running integration tests"
+	@go test -tags=integration -count=1 -timeout=10m -v ./integration $(ARGS)

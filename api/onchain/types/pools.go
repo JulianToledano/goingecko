@@ -79,6 +79,8 @@ type PoolRelationships struct {
 	QuoteToken Relationship `json:"quote_token"`
 	Dex        Relationship `json:"dex"`
 	Network    Relationship `json:"network"`
+	// QuoteTokens is returned for pools with more than one quote token.
+	QuoteTokens *RelationshipList `json:"quote_tokens"`
 }
 
 // IncludedResource is a related token, DEX or network returned under the top level `included` key.

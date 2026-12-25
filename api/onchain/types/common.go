@@ -36,10 +36,11 @@ type IntervalValues struct {
 
 // TransactionCount holds the buy and sell activity of a pool for a time window.
 type TransactionCount struct {
-	Buys    int64 `json:"buys"`
-	Sells   int64 `json:"sells"`
-	Buyers  int64 `json:"buyers"`
-	Sellers int64 `json:"sellers"`
+	Buys          int64 `json:"buys"`
+	Sells         int64 `json:"sells"`
+	Buyers        int64 `json:"buyers"`
+	Sellers       int64 `json:"sellers"`
+	UniqueTraders int64 `json:"unique_traders"`
 }
 
 // Transactions holds the transaction counts of a pool for each rolling time window.
@@ -116,4 +117,12 @@ func (h HoneypotStatus) MarshalJSON() ([]byte, error) {
 	default:
 		return json.Marshal(string(h))
 	}
+}
+
+// PageLinks holds the URLs of the other pages of a response. Prev and Next are nil when there is none.
+type PageLinks struct {
+	First string  `json:"first"`
+	Prev  *string `json:"prev"`
+	Next  *string `json:"next"`
+	Last  string  `json:"last"`
 }

@@ -1,5 +1,7 @@
 package types
 
+import "encoding/json"
+
 type Description struct {
 	En   string `json:"en"`
 	De   string `json:"de"`
@@ -22,6 +24,19 @@ type Description struct {
 	Th   string `json:"th"`
 	ID   string `json:"id"`
 	Zhtw string `json:"zh-tw"`
+	Cs   string `json:"cs"`
+	Da   string `json:"da"`
+	El   string `json:"el"`
+	Hi   string `json:"hi"`
+	No   string `json:"no"`
+	Sk   string `json:"sk"`
+	Uk   string `json:"uk"`
+	He   string `json:"he"`
+	Fi   string `json:"fi"`
+	Bg   string `json:"bg"`
+	Hr   string `json:"hr"`
+	Lt   string `json:"lt"`
+	Sl   string `json:"sl"`
 }
 
 type Links struct {
@@ -36,6 +51,8 @@ type Links struct {
 	TelegramChannelIdentifier   string   `json:"telegram_channel_identifier"`
 	SubredditURL                string   `json:"subreddit_url"`
 	ReposURL                    ReposUrl `json:"repos_url"`
+	Whitepaper                  string   `json:"whitepaper"`
+	SnapshotURL                 *string  `json:"snapshot_url"`
 }
 
 type ReposUrl struct {
@@ -69,14 +86,21 @@ type Ticker struct {
 	IsAnomaly              bool         `json:"is_anomaly"`
 	IsStale                bool         `json:"is_stale"`
 	TradeURL               string       `json:"trade_url"`
-	// token_info_url `json:"token_info_url"`	null
-	CoinID string `json:"coin_id"`
+	TokenInfoURL           *string      `json:"token_info_url"`
+	CoinID                 string       `json:"coin_id"`
+	TargetCoinID           string       `json:"target_coin_id"`
+	CoinMcapUsd            float64      `json:"coin_mcap_usd"`
+	// CostToMoveUpUsd and CostToMoveDownUsd are returned when the 2% orderbook depth is requested.
+	CostToMoveUpUsd   *float64 `json:"cost_to_move_up_usd"`
+	CostToMoveDownUsd *float64 `json:"cost_to_move_down_usd"`
 }
 
 type MarketTicker struct {
 	Name                string `json:"name"`
 	Identifier          string `json:"identifier"`
 	HasTradingIncentive bool   `json:"has_trading_incentive"`
+	// Logo is returned when the exchange logo is requested.
+	Logo string `json:"logo"`
 }
 
 type Converted struct {
@@ -92,22 +116,37 @@ type Image struct {
 }
 
 type Localization struct {
-	En  string `json:"en"`
-	De  string `json:"de"`
-	Es  string `json:"es"`
-	Fr  string `json:"fr"`
-	It  string `json:"it"`
-	Pl  string `json:"pl"`
-	Ro  string `json:"ro"`
-	Hu  string `json:"hu"`
-	Nl  string `json:"nl"`
-	Pt  string `json:"pt"`
-	Sv  string `json:"sv"`
-	Vi  string `json:"vi"`
-	Tr  string `json:"tr"`
-	Ru  string `json:"ru"`
-	Ja  string `json:"ja"`
-	Zh  string `json:"zh"`
+	En   string `json:"en"`
+	De   string `json:"de"`
+	Es   string `json:"es"`
+	Fr   string `json:"fr"`
+	It   string `json:"it"`
+	Pl   string `json:"pl"`
+	Ro   string `json:"ro"`
+	Hu   string `json:"hu"`
+	Nl   string `json:"nl"`
+	Pt   string `json:"pt"`
+	Sv   string `json:"sv"`
+	Vi   string `json:"vi"`
+	Tr   string `json:"tr"`
+	Ru   string `json:"ru"`
+	Ja   string `json:"ja"`
+	Zh   string `json:"zh"`
+	Zhtw string `json:"zh-tw"`
+	Cs   string `json:"cs"`
+	Da   string `json:"da"`
+	El   string `json:"el"`
+	Hi   string `json:"hi"`
+	No   string `json:"no"`
+	Sk   string `json:"sk"`
+	Uk   string `json:"uk"`
+	He   string `json:"he"`
+	Fi   string `json:"fi"`
+	Bg   string `json:"bg"`
+	Hr   string `json:"hr"`
+	Lt   string `json:"lt"`
+	Sl   string `json:"sl"`
+	// Deprecated: the API does not return this field, use Zhtw.
 	Zhw string `json:"zhw"`
 	Ko  string `json:"ko"`
 	Ar  string `json:"ar"`
@@ -144,8 +183,8 @@ type CodeStats struct {
 }
 
 type PublicInterestStats struct {
-	AlexaRank float64 `json:"alexa_rank"`
-	// bing_matches `json:"bing_matches"`
+	AlexaRank   float64  `json:"alexa_rank"`
+	BingMatches *float64 `json:"bing_matches"`
 }
 
 type MarketData struct {
@@ -189,6 +228,15 @@ type MarketData struct {
 	CirculatingSupply                     float64    `json:"circulating_supply"`
 	Sparkline                             Sparkline  `json:"sparkline_7d"`
 	LastUpdated                           string     `json:"last_updated"`
+	MarketCapRankWithRehypothecated       *int64     `json:"market_cap_rank_with_rehypothecated"`
+	MarketCapFdvRatio                     *float64   `json:"market_cap_fdv_ratio"`
+	// TotalValueLocked and its ratios are only returned for DeFi coins.
+	TotalValueLocked         *TotalValueLocked `json:"total_value_locked"`
+	McapToTvlRatio           *float64          `json:"mcap_to_tvl_ratio"`
+	FdvToTvlRatio            *float64          `json:"fdv_to_tvl_ratio"`
+	MaxSupplyInfinite        bool              `json:"max_supply_infinite"`
+	OutstandingSupply        *float64          `json:"outstanding_supply"`
+	OutstandingTokenValueUsd *float64          `json:"outstanding_token_value_usd"`
 }
 type PriceRates struct {
 	Aed  float64 `json:"aed"`
@@ -252,6 +300,8 @@ type PriceRates struct {
 	Bits float64 `json:"bits"`
 	Link float64 `json:"link"`
 	Sats float64 `json:"sats"`
+	Gel  float64 `json:"gel"`
+	Sol  float64 `json:"sol"`
 }
 
 type DateRates struct {
@@ -316,6 +366,8 @@ type DateRates struct {
 	Bits string `json:"bits"`
 	Link string `json:"link"`
 	Sats string `json:"sats"`
+	Gel  string `json:"gel"`
+	Sol  string `json:"sol"`
 }
 
 type CapRates struct {
@@ -380,4 +432,81 @@ type CapRates struct {
 	Bits int64 `json:"bits"`
 	Link int64 `json:"link"`
 	Sats int64 `json:"sats"`
+}
+
+type TotalValueLocked struct {
+	Btc float64 `json:"btc"`
+	Usd float64 `json:"usd"`
+}
+
+// DetailPlatform describes the contract of a coin on an asset platform.
+type DetailPlatform struct {
+	DecimalPlace     *int64 `json:"decimal_place"`
+	ContractAddress  string `json:"contract_address"`
+	GeckoterminalURL string `json:"geckoterminal_url"`
+}
+
+// StatusUpdate is an announcement published by a coin or an exchange.
+type StatusUpdate struct {
+	Description string              `json:"description"`
+	Category    string              `json:"category"`
+	CreatedAt   string              `json:"created_at"`
+	User        string              `json:"user"`
+	UserTitle   string              `json:"user_title"`
+	Pin         bool                `json:"pin"`
+	Project     StatusUpdateProject `json:"project"`
+}
+
+type StatusUpdateProject struct {
+	Type   string `json:"type"`
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	Symbol string `json:"symbol"`
+	Image  Image  `json:"image"`
+}
+
+// IcoData describes the ICO of a coin. The API returns its amounts either as numbers or as strings.
+type IcoData struct {
+	IcoStartDate            string       `json:"ico_start_date"`
+	IcoEndDate              string       `json:"ico_end_date"`
+	ShortDesc               string       `json:"short_desc"`
+	Description             string       `json:"description"`
+	Links                   IcoLinks     `json:"links"`
+	SoftcapCurrency         string       `json:"softcap_currency"`
+	HardcapCurrency         string       `json:"hardcap_currency"`
+	TotalRaisedCurrency     string       `json:"total_raised_currency"`
+	SoftcapAmount           *json.Number `json:"softcap_amount"`
+	HardcapAmount           *json.Number `json:"hardcap_amount"`
+	TotalRaised             *json.Number `json:"total_raised"`
+	QuotePreSaleCurrency    string       `json:"quote_pre_sale_currency"`
+	BasePreSaleAmount       *json.Number `json:"base_pre_sale_amount"`
+	QuotePreSaleAmount      *json.Number `json:"quote_pre_sale_amount"`
+	QuotePublicSaleCurrency string       `json:"quote_public_sale_currency"`
+	BasePublicSaleAmount    float64      `json:"base_public_sale_amount"`
+	QuotePublicSaleAmount   float64      `json:"quote_public_sale_amount"`
+	AcceptingCurrencies     string       `json:"accepting_currencies"`
+	CountryOrigin           string       `json:"country_origin"`
+	PreSaleStartDate        *string      `json:"pre_sale_start_date"`
+	PreSaleEndDate          *string      `json:"pre_sale_end_date"`
+	WhitelistURL            string       `json:"whitelist_url"`
+	WhitelistStartDate      *string      `json:"whitelist_start_date"`
+	WhitelistEndDate        *string      `json:"whitelist_end_date"`
+	BountyDetailURL         string       `json:"bounty_detail_url"`
+	AmountForSale           *json.Number `json:"amount_for_sale"`
+	KycRequired             bool         `json:"kyc_required"`
+	WhitelistAvailable      *bool        `json:"whitelist_available"`
+	PreSaleAvailable        *bool        `json:"pre_sale_available"`
+	PreSaleEnded            bool         `json:"pre_sale_ended"`
+}
+
+type IcoLinks struct {
+	Web        string `json:"web"`
+	Blog       string `json:"blog"`
+	Github     string `json:"github"`
+	Twitter    string `json:"twitter"`
+	Facebook   string `json:"facebook"`
+	Telegram   string `json:"telegram"`
+	Whitepaper string `json:"whitepaper"`
+	Slack      string `json:"slack"`
+	Linkedin   string `json:"linkedin"`
 }

@@ -2,7 +2,8 @@ package types
 
 // NetworksResponse is the response of the onchain networks list endpoint.
 type NetworksResponse struct {
-	Data []Network `json:"data"`
+	Data  []Network `json:"data"`
+	Links PageLinks `json:"links"`
 }
 
 // Network is a blockchain network supported by GeckoTerminal.
@@ -20,7 +21,8 @@ type NetworkAttributes struct {
 
 // DexesResponse is the response of the DEXes list by network endpoint.
 type DexesResponse struct {
-	Data []Dex `json:"data"`
+	Data  []Dex     `json:"data"`
+	Links PageLinks `json:"links"`
 }
 
 // Dex is a decentralized exchange supported by GeckoTerminal.

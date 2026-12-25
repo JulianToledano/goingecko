@@ -15,6 +15,9 @@ type Derivative struct {
 	Volume24h                float64 `json:"volume_24h"`
 	LastTradedAt             int64   `json:"last_traded_at"`
 	ExpiredAt                int64   `json:"expired_at"`
+	ExchangeID               string  `json:"exchange_id"`
+	CoinID                   *string `json:"coin_id"`
+	RwaID                    *string `json:"rwa_id"`
 }
 
 type Exchange struct {
@@ -46,14 +49,16 @@ type ExchangeId struct {
 }
 
 type Ticker struct {
-	Symbol               string    `json:"symbol"`
-	Base                 string    `json:"base"`
-	Target               string    `json:"target"`
-	TradeURL             string    `json:"trade_url"`
-	ContractType         string    `json:"contract_type"`
-	Last                 float64   `json:"last"`
-	H24PercentageChange  float64   `json:"h24_percentage_change"`
-	Index                float64   `json:"index"`
+	Symbol               string  `json:"symbol"`
+	Base                 string  `json:"base"`
+	Target               string  `json:"target"`
+	TradeURL             string  `json:"trade_url"`
+	ContractType         string  `json:"contract_type"`
+	Last                 float64 `json:"last"`
+	H24PercentageChange  float64 `json:"h24_percentage_change"`
+	Index                float64 `json:"index"`
+	IndexBasisPercentage float64 `json:"index_basis_percentage"`
+	// Deprecated: the API does not return this field, use IndexBasisPercentage.
 	IndexBasicPercentage float64   `json:"index_basic_percentage"`
 	BidAskSpread         float64   `json:"bid_ask_spread"`
 	FundingRate          float64   `json:"funding_rate"`
@@ -61,8 +66,14 @@ type Ticker struct {
 	H24Volume            float64   `json:"h24_volume"`
 	ConvertedVolume      Converted `json:"converted_volume"`
 	ConvertedLast        Converted `json:"converted_last"`
-	LastTradedAt         string    `json:"last_traded_at"`
-	ExpiredAt            float64   `json:"expired_at"`
+	// LastTraded is the UNIX timestamp of the last trade.
+	LastTraded int64 `json:"last_traded"`
+	// Deprecated: the API does not return this field, use LastTraded.
+	LastTradedAt string  `json:"last_traded_at"`
+	ExpiredAt    float64 `json:"expired_at"`
+	CoinID       *string `json:"coin_id"`
+	TargetCoinID *string `json:"target_coin_id"`
+	RwaID        *string `json:"rwa_id"`
 }
 
 type Converted struct {
